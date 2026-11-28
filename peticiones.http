@@ -1,0 +1,35 @@
+@base = http://localhost:3000
+
+### Salud del backend (comprueba Express + PostgreSQL)
+GET {{base}}/api/salud
+
+### Listar servicios
+GET {{base}}/api/servicios
+
+### Consultar uno
+GET {{base}}/api/servicios/1
+
+### Crear servicio
+POST {{base}}/api/servicios
+Content-Type: application/json
+
+{
+  "nombre": "Tinado",
+  "descripcion": "Coloración con producto profesional",
+  "duracionMin": 45,
+  "precio": 45000
+}
+
+### Actualizar servicio
+PUT {{base}}/api/servicios/5
+Content-Type: application/json
+
+{
+  "nombre": "Tinado premium",
+  "descripcion": "Coloración + tratamiento",
+  "duracionMin": 60,
+  "precio": 55000
+}
+
+### Dar de baja (baja lógica)
+DELETE {{base}}/api/servicios/5

@@ -1,0 +1,36 @@
+{
+  "name": "gestion-barberia",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Gestión de barbería - backend Express + PostgreSQL y vista Tailwind (parcial para taller)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch-path=src src/server.js",
+    "css": "tailwindcss -i ./public/css/input.css -o ./public/css/estilos.css --watch",
+    "build": "tailwindcss -i ./public/css/input.css -o ./public/css/estilos.css --minify",
+    "db:setup": "powershell -ExecutionPolicy Bypass -File ./db/setup.ps1"
+  },
+  "keywords": [
+    "express",
+    "postgresql",
+    "tailwindcss",
+    "barberia",
+    "api-rest"
+  ],
+  "license": "MIT",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "express": "^5.3.0",
+    "pg": "^8.16.3",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.3",
+    "tailwindcss": "^4.3.3"
+  }
+}

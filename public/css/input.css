@@ -1,0 +1,263 @@
+/* ============================================================
+   NAVAJA · Sistema de diseño
+   ------------------------------------------------------------
+   Ambiente: barbería de noche. Carbón profundo, luz de brasa
+   (naranja cobre) que recorta los objetos, acero cromado y
+   un único color frío (azul poste) para estados del sistema.
+   Display condensado alto · sans geométrica · mono para datos.
+   ============================================================ */
+
+@import "tailwindcss" source(none);
+
+@source "../index.html";
+@source "../panel.html";
+@source "../js/*.js";
+
+@theme {
+  /* Superficies (de más profunda a más elevada) */
+  --color-void: #07080a;
+  --color-night: #0c0e11;
+  --color-card: #12151a;
+  --color-raised: #1a1e24;
+  --color-bone: #efe9df;      /* sección clara: toalla caliente */
+  --color-bone-2: #e4dccf;
+
+  /* Texto */
+  --color-ink: #f4f1ec;
+  --color-body: rgba(244, 241, 236, 0.78);
+  --color-mute: rgba(244, 241, 236, 0.52);
+  --color-faint: rgba(244, 241, 236, 0.32);
+  --color-coal: #16130f;      /* texto sobre bone */
+  --color-coal-mute: #6b6157;
+
+  /* Acento: brasa / cobre */
+  --color-ember: #ff6a1f;
+  --color-ember-soft: #ff9a5a;
+  --color-ember-deep: #b8400b;
+  --color-brass: #c9a36b;
+
+  /* Estados (poste de barbería) */
+  --color-pole-blue: #3d7bff;
+  --color-pole-red: #e5383b;
+  --color-ok: #3ddc97;
+
+  /* Bordes */
+  --color-line: rgba(255, 255, 255, 0.07);
+  --color-line-strong: rgba(255, 255, 255, 0.14);
+
+  /* Tipografía */
+  --font-display: "Big Shoulders Display", "Oswald", "Arial Narrow", sans-serif;
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-pole: pole 1.6s linear infinite;
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-pulse-dot: pulse-dot 2s ease-out infinite;
+
+  @keyframes pole {
+    to { background-position: 0 -56px; }
+  }
+  @keyframes marquee {
+    to { transform: translateX(-50%); }
+  }
+  @keyframes pulse-dot {
+    0% { box-shadow: 0 0 0 0 currentColor; }
+    70%, 100% { box-shadow: 0 0 0 8px transparent; }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-void text-ink font-sans antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+
+  ::selection {
+    @apply bg-ember text-black;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-3 outline-ember rounded-sm;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+}
+
+/* ---------- Tipografía ---------- */
+
+/* Titular gigante con degradado vertical, como cromo bajo luz cenital */
+@utility titular-cromo {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+  /* Aire arriba para que las tildes (Á, Í) entren en el área del degradado */
+  padding-top: 0.14em;
+  background: linear-gradient(180deg, #ffffff 0%, #d9dde3 38%, rgba(160, 170, 182, 0.55) 72%, rgba(120, 128, 140, 0) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility titular {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.88;
+  letter-spacing: -0.005em;
+}
+
+@utility etiqueta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ---------- Botones ---------- */
+
+@utility btn {
+  @apply inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full px-6
+         text-sm font-medium transition-[background-color,color,border-color,transform,box-shadow]
+         duration-300 ease-out-expo active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@utility btn-brasa {
+  @apply btn bg-ember text-black hover:bg-ember-soft;
+  box-shadow: 0 0 0 1px rgba(255, 154, 90, 0.4), 0 10px 40px -10px rgba(255, 106, 31, 0.7);
+}
+
+@utility btn-vidrio {
+  @apply btn border border-line-strong bg-white/[0.04] text-ink backdrop-blur-md hover:border-white/30 hover:bg-white/[0.08];
+}
+
+@utility btn-oscuro {
+  @apply btn bg-coal text-bone hover:bg-black;
+}
+
+/* ---------- Superficies ---------- */
+
+@utility vidrio {
+  @apply border border-line-strong bg-[#12151a]/70 backdrop-blur-xl;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 24px 60px -24px rgba(0, 0, 0, 0.8);
+}
+
+@utility panel {
+  @apply rounded-2xl border border-line bg-card;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+@utility campo {
+  @apply h-11 w-full rounded-xl border border-line-strong bg-night px-3.5 text-sm text-ink
+         placeholder:text-faint transition-colors focus:border-ember focus:outline-none;
+}
+
+/* Poste de barbería en CSS: franjas animadas + resplandor */
+@utility poste {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--color-pole-red) 0 10px,
+    #f4f1ec 10px 20px,
+    var(--color-pole-blue) 20px 30px,
+    #f4f1ec 30px 40px
+  );
+  background-size: 100% 56px;
+}
+
+/* Grano sutil para quitar el aspecto "digital plano" */
+@utility grano {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+}
+
+/* Cuadrícula técnica de fondo, como en la referencia */
+@utility reticula {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 96px 96px;
+}
+
+/* ---------- Animación de entrada al hacer scroll ---------- */
+@layer components {
+  [data-revelar] {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.9s var(--ease-out-expo), transform 0.9s var(--ease-out-expo);
+    transition-delay: calc(var(--d, 0) * 90ms);
+  }
+  [data-revelar].visible {
+    opacity: 1;
+    transform: none;
+  }
+  /* Entrada del hero: animación al cargar, no depende del scroll */
+  .entrada {
+    animation: entrada 1.1s var(--ease-out-expo) both;
+    animation-delay: calc(300ms + var(--d, 0) * 110ms);
+  }
+  @keyframes entrada {
+    from { opacity: 0; transform: translateY(24px); }
+  }
+  canvas#escena-silla {
+    mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
+  }
+
+  .sin-js [data-revelar] {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Pasos del relato 3D: el activo se enciende */
+  .paso { opacity: 0.28; transition: opacity 0.5s var(--ease-out-expo); }
+  .paso.activo { opacity: 1; }
+  /* En móvil solo se ve el paso activo: la navaja ocupa la mitad inferior */
+  @media (max-width: 1023px) {
+    .paso:not(.activo) { display: none; }
+    .paso.activo { animation: entrada 0.7s var(--ease-out-expo) both; }
+  }
+
+  /* Lienzos WebGL: aparecen suave cuando el modelo está listo */
+  canvas.escena { opacity: 0; transition: opacity 1.2s var(--ease-out-expo); }
+  canvas.escena.listo { opacity: 1; }
+
+  /* Gráficos del bento: se dibujan al entrar en pantalla */
+  .barra { width: 0; transition: width 1.4s var(--ease-out-expo) 0.2s; }
+  .visible .barra { width: var(--v); }
+  .anillo { transition: stroke-dashoffset 1.6s var(--ease-out-expo) 0.2s; }
+  .visible .anillo { stroke-dashoffset: var(--v); }
+  .trazo-linea { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2s var(--ease-out-expo) 0.2s; }
+  .visible .trazo-linea { stroke-dashoffset: 0; }
+  .trazo-area { opacity: 0; transition: opacity 1.2s ease 0.8s; }
+  .visible .trazo-area { opacity: 1; }
+  .sin-js .barra { width: var(--v); }
+  .sin-js .trazo-linea, .sin-js .anillo { stroke-dashoffset: 0; }
+  .sin-js .trazo-area { opacity: 1; }
+
+  /* Bloques de la agenda: se atenúan los que no coinciden con el filtro */
+  .turno { transition: opacity 0.35s ease, filter 0.35s ease, transform 0.35s var(--ease-out-expo); }
+  .turno.atenuado { opacity: 0.18; filter: grayscale(1); }
+
+  /* Nav: se vuelve vidrio al hacer scroll */
+  #nav.con-fondo { background: rgba(7, 8, 10, 0.72); backdrop-filter: blur(16px); border-bottom: 1px solid var(--color-line); }
+
+  details > summary { list-style: none; }
+  details > summary::-webkit-details-marker { display: none; }
+  details[open] .icono-mas { transform: rotate(45deg); }
+}

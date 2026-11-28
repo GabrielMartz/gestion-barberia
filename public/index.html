@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="es" class="sin-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NAVAJA · Software de gestión para barberías</title>
+  <meta name="description" content="NAVAJA es el sistema para gestionar tu barbería desde adentro: agenda, equipo, catálogo de servicios y caja en una sola pantalla.">
+  <meta name="theme-color" content="#07080a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2307080a'/%3E%3Cpath d='M7 21 L24 8 L26 10 L11 23 Z' fill='%23ff6a1f'/%3E%3Ccircle cx='9' cy='22' r='2' fill='%23f4f1ec'/%3E%3C/svg%3E">
+  <script>document.documentElement.classList.replace('sin-js', 'cargando');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Fuentes sin bloquear el render: la pantalla de carga se pinta al instante aunque Google Fonts tarde -->
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet"></noscript>
+  <link rel="stylesheet" href="/css/estilos.css">
+  <!-- Pantalla de carga: estilos en línea para que aparezca antes que el CSS y el 3D -->
+  <style>
+    #carga {
+      position: fixed; inset: 0; z-index: 100; display: grid; place-items: center;
+      background: #07080a; transition: opacity .7s cubic-bezier(.16,1,.3,1), visibility .7s;
+    }
+    #carga::before {
+      content: ""; position: absolute; inset: auto 0 0; height: 60%;
+      background: radial-gradient(50% 60% at 50% 100%, rgba(255,106,31,.18), transparent 70%);
+    }
+    #carga .marca { width: 34px; height: 34px; animation: carga-latido 1.6s ease-in-out infinite; }
+    #carga .pista {
+      position: relative; width: 96px; height: 1px; margin-top: 28px; overflow: hidden;
+      background: rgba(255,255,255,.08);
+    }
+    #carga .pista::after {
+      content: ""; position: absolute; inset: 0; width: 40%;
+      background: linear-gradient(90deg, transparent, #ff6a1f, transparent);
+      animation: carga-barrido 1.2s cubic-bezier(.65,0,.35,1) infinite;
+    }
+    #carga.fuera { opacity: 0; visibility: hidden; }
+    html.cargando { overflow: hidden; }
+    html.cargando .entrada { animation-play-state: paused; }
+    @keyframes carga-latido { 50% { opacity: .45; transform: scale(.94); } }
+    @keyframes carga-barrido { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+    @media (prefers-reduced-motion: reduce) {
+      #carga .marca, #carga .pista::after { animation: none; }
+    }
+  </style>
+  <noscript><style>#carga { display: none; }</style></noscript>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three/build/three.module.min.js",
+        "three/addons/": "/vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body class="overflow-x-clip">
+
+  <div id="carga" role="progressbar" aria-label="Cargando" aria-busy="true">
+    <div style="display:flex;flex-direction:column;align-items:center">
+      <svg class="marca" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M5 22 L23 7.5 L26.5 11 L9 24.5 Z" fill="#ff6a1f"/>
+        <path d="M5 22 L9 24.5 L6.5 27 Z" fill="#b8400b"/>
+        <circle cx="8" cy="23.5" r="1.6" fill="#f4f1ec"/>
+      </svg>
+      <div class="pista"></div>
+    </div>
+  </div>
+  <script>
+    /* Se cierra cuando el sillón 3D dibujó su primer cuadro y las fuentes están listas (12 s como tope) */
+    (function () {
+      var carga = document.getElementById('carga');
+      var cerrado = false;
+      var escena = new Promise(function (ok) {
+        document.addEventListener('escena:lista', function (e) { if (e.detail === 'escena-silla') ok(); });
+      });
+      var pagina = new Promise(function (ok) {
+        if (document.readyState === 'complete') ok(); else window.addEventListener('load', ok);
+      }).then(function () { return document.fonts && document.fonts.ready; });
+      Promise.all([escena, pagina]).then(cerrar);
+      setTimeout(cerrar, 12000);
+
+      function cerrar() {
+        if (cerrado) return;
+        cerrado = true;
+        carga.classList.add('fuera');
+        carga.setAttribute('aria-busy', 'false');
+        document.documentElement.classList.remove('cargando');
+        setTimeout(function () { carga.remove(); }, 800);
+      }
+    })();
+  </script>
+
+  <a href="#producto" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ember focus:px-4 focus:py-2 focus:text-black">Saltar al contenido</a>
+
+  <!-- ===================== NAVEGACIÓN ===================== -->
+  <nav id="nav" class="fixed inset-x-0 top-0 z-40 transition-[background-color,border-color,backdrop-filter] duration-500">
+    <div class="mx-auto flex h-18 max-w-[1320px] items-center justify-between gap-6 px-4 sm:px-8">
+      <a href="#inicio" class="flex items-center gap-2.5" aria-label="NAVAJA, inicio">
+        <svg viewBox="0 0 32 32" class="size-7" aria-hidden="true">
+          <path d="M5 22 L23 7.5 L26.5 11 L9 24.5 Z" fill="#ff6a1f"/>
+          <path d="M5 22 L9 24.5 L6.5 27 Z" fill="#b8400b"/>
+          <circle cx="8" cy="23.5" r="1.6" fill="#f4f1ec"/>
+        </svg>
+        <span class="font-display text-[22px] font-extrabold tracking-wide">NAVAJA</span>
+      </a>
+
+      <div class="hidden items-center gap-10 lg:flex">
+        <a href="#producto" class="etiqueta text-mute transition-colors hover:text-ink">Producto</a>
+        <a href="#agenda" class="etiqueta text-mute transition-colors hover:text-ink">Agenda</a>
+        <a href="#catalogo" class="etiqueta text-mute transition-colors hover:text-ink">Catálogo</a>
+        <a href="#caja" class="etiqueta text-mute transition-colors hover:text-ink">Caja</a>
+        <a href="#preguntas" class="etiqueta text-mute transition-colors hover:text-ink">Preguntas</a>
+      </div>
+
+      <a href="/panel.html" class="btn-vidrio h-10 px-5 text-[13px]">Abrir panel</a>
+    </div>
+  </nav>
+
+  <main>
+    <!-- ===================== HERO ===================== -->
+    <header id="inicio" class="relative isolate flex min-h-[100svh] flex-col overflow-hidden pt-18">
+      <!-- Atmósfera: retícula, estrellas, resplandor de brasa -->
+      <div aria-hidden="true" class="reticula absolute inset-0 -z-20 [mask-image:linear-gradient(to_bottom,black_10%,transparent_75%)]"></div>
+      <div aria-hidden="true" id="estrellas" class="absolute inset-0 -z-20"></div>
+      <div aria-hidden="true" class="absolute inset-x-0 bottom-0 -z-10 h-[70%] bg-[radial-gradient(60%_70%_at_50%_100%,rgba(255,106,31,0.55)_0%,rgba(184,64,11,0.22)_38%,transparent_72%)]"></div>
+      <div aria-hidden="true" class="grano pointer-events-none absolute inset-0 -z-10"></div>
+
+      <h1 class="titular-cromo relative z-0 mt-6 select-none px-2 text-center text-[clamp(64px,13.4vw,232px)] sm:mt-10">
+        Afilá tu <br class="sm:hidden">barbería
+      </h1>
+
+      <!-- Escena 3D: sillón de barbero -->
+      <div class="relative -mt-[9vw] flex-1 min-h-[360px] sm:min-h-[460px]">
+        <canvas id="escena-silla" class="escena absolute inset-0 size-full" aria-label="Sillón de barbero en 3D" role="img"></canvas>
+
+        <!-- Silueta de respaldo si WebGL no está disponible -->
+        <div id="silla-respaldo" hidden class="absolute inset-0 grid place-items-center">
+          <div class="h-48 w-40 rounded-t-[40px] bg-gradient-to-b from-raised to-night shadow-[0_0_80px_-10px_rgba(255,106,31,0.6)]"></div>
+        </div>
+
+        <!-- Líneas que conectan los puntos de interés -->
+        <svg aria-hidden="true" class="pointer-events-none absolute inset-0 hidden size-full md:block" preserveAspectRatio="none" viewBox="0 0 1000 500">
+          <path d="M215 175 H300 L340 215" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+          <path d="M790 300 H705 L670 270" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+        </svg>
+
+        <!-- Punto de interés: agenda -->
+        <a href="#agenda" style="--d:3" class="entrada vidrio group absolute left-4 top-[22%] hidden w-[200px] rounded-2xl p-3 transition-colors hover:border-ember/60 md:left-[6%] md:block">
+          <div class="flex items-center justify-between">
+            <span class="etiqueta text-ink">Agenda en vivo</span>
+            <span class="size-2 rounded-full bg-ok text-ok animate-pulse-dot"></span>
+          </div>
+          <div class="mt-3 space-y-1.5">
+            <div class="flex items-center gap-2 rounded-lg bg-white/5 px-2 py-1.5 text-[11px]"><span class="font-mono text-ember">10:30</span><span class="truncate text-body">Corte + barba · Andrés</span></div>
+            <div class="flex items-center gap-2 rounded-lg bg-white/5 px-2 py-1.5 text-[11px]"><span class="font-mono text-ember">11:00</span><span class="truncate text-body">Diseño de línea · Mateo</span></div>
+          </div>
+          <span class="mt-3 flex items-center gap-1.5 text-[11px] text-mute transition-colors group-hover:text-ember">
+            <svg viewBox="0 0 16 16" class="size-3.5" fill="currentColor" aria-hidden="true"><path d="M5 3.5v9l7-4.5z"/></svg>
+            Ver cómo funciona
+          </span>
+        </a>
+
+        <!-- Botón central circular -->
+        <a href="/panel.html" style="--d:2" class="entrada absolute left-1/2 top-[30%] grid size-24 -translate-x-1/2 place-items-center rounded-full border border-white/40 bg-white/10 text-center backdrop-blur-md transition-[transform,background-color] duration-500 ease-out-expo hover:scale-110 hover:bg-white/20 sm:size-28">
+          <span class="etiqueta font-medium text-ink">Probar<br>el panel</span>
+          <span aria-hidden="true" class="absolute inset-[-10px] rounded-full border border-white/10"></span>
+        </a>
+
+        <!-- Punto de interés: caja -->
+        <a href="#caja" style="--d:4" class="entrada vidrio group absolute right-4 top-[52%] hidden w-[190px] rounded-2xl p-3 transition-colors hover:border-ember/60 md:right-[6%] md:block">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="etiqueta text-mute">Caja del día</span>
+              <p class="mt-1 font-display text-3xl font-extrabold tracking-wide">$ 486K</p>
+            </div>
+            <svg viewBox="0 0 24 24" class="size-5 text-ember" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
+          </div>
+          <svg viewBox="0 0 160 36" class="mt-2 h-8 w-full" aria-hidden="true">
+            <path d="M0 30 L20 26 L40 28 L60 18 L80 21 L100 12 L120 15 L140 6 L160 8" fill="none" stroke="#ff6a1f" stroke-width="1.8"/>
+          </svg>
+          <span class="etiqueta text-ok">+18% vs. ayer</span>
+        </a>
+      </div>
+
+      <!-- Franja inferior del hero -->
+      <div class="relative z-10 mx-auto grid w-full max-w-[1320px] grid-cols-1 items-end gap-8 px-4 pb-8 sm:px-8 md:grid-cols-[1fr_auto_1fr] md:pb-10">
+        <div style="--d:5" class="entrada hidden md:block">
+          <p class="etiqueta flex items-center gap-2 text-ink">
+            <svg viewBox="0 0 16 16" class="size-3.5 text-ember" fill="currentColor" aria-hidden="true"><path d="m8 1 2.1 4.6 5 .5-3.8 3.4 1.1 5L8 12l-4.4 2.5 1.1-5L.9 6.1l5-.5z"/></svg>
+            Hecho con barberos
+          </p>
+          <p class="mt-2 max-w-[220px] text-[13px] leading-5 text-mute">Diseñado mirando cómo se trabaja de verdad detrás de la silla.</p>
+          <div class="mt-3 flex -space-x-2">
+            <span class="grid size-8 place-items-center rounded-full border-2 border-void bg-ember-deep font-mono text-[11px]">AL</span>
+            <span class="grid size-8 place-items-center rounded-full border-2 border-void bg-raised font-mono text-[11px]">MR</span>
+            <span class="grid size-8 place-items-center rounded-full border-2 border-void bg-brass font-mono text-[11px] text-black">SD</span>
+          </div>
+        </div>
+
+        <!-- Lema partido por el poste de barbería (equivalente a la lámpara de la referencia) -->
+        <div style="--d:6" class="entrada flex items-end justify-center gap-4 sm:gap-6">
+          <p class="pb-6 text-right text-[clamp(17px,2.6vw,34px)] font-medium leading-[1.1] tracking-tight">El sistema<br><span class="text-mute">que ordena</span></p>
+          <div class="relative" aria-hidden="true">
+            <div class="absolute -inset-6 rounded-full bg-ember/40 blur-2xl"></div>
+            <div class="relative mx-auto h-3 w-9 rounded-t-full bg-gradient-to-b from-[#e8e8e8] to-[#7a7f87]"></div>
+            <div class="poste animate-pole relative h-28 w-7 rounded-sm shadow-[inset_-6px_0_10px_rgba(0,0,0,.45),inset_4px_0_8px_rgba(255,255,255,.35)] sm:h-36"></div>
+            <div class="relative mx-auto h-3 w-9 rounded-b-full bg-gradient-to-b from-[#7a7f87] to-[#2a2d33]"></div>
+          </div>
+          <p class="pb-6 text-[clamp(17px,2.6vw,34px)] font-medium leading-[1.1] tracking-tight">tu barbería<br><span class="text-mute">desde adentro</span></p>
+        </div>
+
+        <!-- Estado real del backend -->
+        <div style="--d:7" class="entrada flex justify-center md:justify-end">
+          <div class="vidrio inline-flex flex-col gap-1.5 rounded-2xl px-4 py-3">
+            <span class="etiqueta text-faint">Estado del sistema</span>
+            <span id="estado-sistema" class="flex items-center gap-2 text-[13px] text-body">
+              <span class="size-2 rounded-full bg-mute"></span> Comprobando…
+            </span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================== MARQUESINA ===================== -->
+    <div aria-hidden="true" class="relative overflow-hidden border-y border-line bg-night py-5">
+      <div class="animate-marquee flex w-max gap-10 whitespace-nowrap font-display text-3xl font-extrabold uppercase tracking-wide text-faint">
+        <span>Agenda</span><span class="text-ember">✦</span><span>Turnos</span><span class="text-ember">✦</span><span>Equipo</span><span class="text-ember">✦</span><span>Servicios</span><span class="text-ember">✦</span><span>Caja</span><span class="text-ember">✦</span><span>Comisiones</span><span class="text-ember">✦</span><span>Clientes</span><span class="text-ember">✦</span>
+        <span>Agenda</span><span class="text-ember">✦</span><span>Turnos</span><span class="text-ember">✦</span><span>Equipo</span><span class="text-ember">✦</span><span>Servicios</span><span class="text-ember">✦</span><span>Caja</span><span class="text-ember">✦</span><span>Comisiones</span><span class="text-ember">✦</span><span>Clientes</span><span class="text-ember">✦</span>
+      </div>
+    </div>
+
+    <!-- ===================== RELATO 3D (scroll) ===================== -->
+    <section id="producto" class="relative h-[340vh] bg-void" aria-label="Cómo trabaja NAVAJA">
+      <div class="sticky top-0 flex h-[100svh] items-start overflow-hidden pt-28 lg:items-center lg:pt-0">
+        <div aria-hidden="true" class="absolute inset-0 bg-[radial-gradient(45%_55%_at_70%_50%,rgba(255,106,31,0.16),transparent_70%)]"></div>
+        <canvas id="escena-relato" class="escena absolute inset-0 size-full" aria-hidden="true"></canvas>
+        <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-b from-void/90 via-void/40 via-45% to-transparent lg:hidden"></div>
+
+        <div class="relative mx-auto grid w-full max-w-[1320px] gap-10 px-4 sm:px-8 lg:grid-cols-2">
+          <div>
+            <p class="etiqueta text-ember">Una jornada con NAVAJA</p>
+            <ol class="mt-8 space-y-10 sm:space-y-14">
+              <li class="paso activo" data-paso="0">
+                <span class="font-mono text-sm text-ember">01 / 03</span>
+                <h2 class="titular mt-2 text-[clamp(44px,6vw,88px)]">Abrí la agenda</h2>
+                <p class="mt-3 max-w-md text-base leading-7 text-body">Cada turno con su cliente, servicio y barbero. Ves los huecos libres antes de que se conviertan en horas muertas.</p>
+              </li>
+              <li class="paso" data-paso="1">
+                <span class="font-mono text-sm text-ember">02 / 03</span>
+                <h2 class="titular mt-2 text-[clamp(44px,6vw,88px)]">Repartí el equipo</h2>
+                <p class="mt-3 max-w-md text-base leading-7 text-body">Asigná turnos según la especialidad de cada barbero. Fades a quien los domina, toalla caliente a quien tiene la mano.</p>
+              </li>
+              <li class="paso" data-paso="2">
+                <span class="font-mono text-sm text-ember">03 / 03</span>
+                <h2 class="titular mt-2 text-[clamp(44px,6vw,88px)]">Cerrá la caja</h2>
+                <p class="mt-3 max-w-md text-base leading-7 text-body">Lo atendido se suma solo. Al final del día sabés cuánto entró, por qué servicio y quién lo hizo.</p>
+              </li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Progreso del relato -->
+        <div aria-hidden="true" class="absolute bottom-8 left-1/2 h-px w-40 -translate-x-1/2 bg-line-strong">
+          <div id="progreso-relato" class="h-full w-full origin-left scale-x-0 bg-ember"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== AGENDA (sección clara) ===================== -->
+    <section id="agenda" class="relative bg-bone px-4 py-24 text-coal sm:px-8 lg:py-32">
+      <div class="mx-auto max-w-[1320px]">
+        <div class="grid gap-8 lg:grid-cols-[1fr_1fr] lg:items-end">
+          <div data-revelar>
+            <p class="etiqueta text-ember-deep">Agenda</p>
+            <h2 class="titular mt-4 text-[clamp(48px,7vw,112px)]">El día entero,<br>de un vistazo</h2>
+          </div>
+          <div data-revelar style="--d:1" class="max-w-lg lg:justify-self-end">
+            <p class="text-lg leading-8 text-coal-mute">
+              Cuánto tenés ocupado, qué huecos podés llenar y quién falta confirmar, sin contar bloques.
+              <span class="text-coal">Tocá los indicadores, los turnos o los huecos: la demo responde.</span>
+            </p>
+          </div>
+        </div>
+
+        <div id="agenda-demo" data-revelar style="--d:2"
+          class="mt-14 overflow-hidden rounded-3xl border border-coal/10 bg-[#f8f4ee] shadow-[0_40px_80px_-40px_rgba(22,19,15,0.35)]">
+          <!-- Barra superior -->
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-coal/10 px-5 py-4">
+            <div class="flex items-center gap-3">
+              <span class="font-display text-2xl font-extrabold uppercase">Sábado 28</span>
+              <span class="etiqueta rounded-full bg-coal/5 px-2.5 py-1 text-coal-mute">Noviembre</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-coal-mute" aria-label="Estados">
+              <span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-full bg-[#e9b44c]"></span>Pendiente</span>
+              <span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-full bg-[#ff6a1f]"></span>Confirmada</span>
+              <span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-full bg-[#2fae73]"></span>Atendida</span>
+              <span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-full bg-[#b5aca2]"></span>Cancelada</span>
+              <span class="inline-flex items-center gap-1.5"><span class="size-2.5 rounded-sm border border-dashed border-ember"></span>Hueco libre</span>
+            </div>
+          </div>
+
+          <!-- Indicadores: cada uno resalta lo que nombra -->
+          <div id="agenda-indicadores" role="group" aria-label="Resaltar en la agenda"
+            class="grid grid-cols-2 gap-2 border-b border-coal/10 p-3 sm:p-4 lg:grid-cols-4"></div>
+
+          <!-- Línea de tiempo: usa todo el ancho -->
+          <div id="agenda-grilla" class="overflow-x-auto pb-9 pt-4 [scrollbar-width:thin]"></div>
+          <!-- Detalle del turno o hueco elegido: franja debajo de la grilla -->
+          <aside id="agenda-detalle" aria-live="polite" class="border-t border-coal/10 bg-white/60 p-6 sm:px-8"></aside>
+          <p id="agenda-anuncio" class="sr-only" aria-live="polite"></p>
+        </div>
+        <p class="etiqueta mt-4 text-coal-mute">Datos de ejemplo · los estados son los mismos del modelo <span class="text-coal">citas</span> de la base</p>
+      </div>
+    </section>
+
+    <!-- ===================== CATÁLOGO EN VIVO ===================== -->
+    <section id="catalogo" class="relative overflow-hidden px-4 py-24 sm:px-8 lg:py-32">
+      <div aria-hidden="true" class="reticula absolute inset-0 -z-10 opacity-60 [mask-image:radial-gradient(60%_60%_at_50%_40%,black,transparent)]"></div>
+
+      <div class="mx-auto grid max-w-[1320px] gap-14 lg:grid-cols-[0.8fr_1.2fr]">
+        <div class="lg:sticky lg:top-28 lg:self-start">
+          <p data-revelar class="etiqueta text-ember">Catálogo de servicios</p>
+          <h2 data-revelar style="--d:1" class="titular mt-4 text-[clamp(48px,6.4vw,104px)]">La carta,<br>siempre al día</h2>
+          <p data-revelar style="--d:2" class="mt-6 max-w-md text-base leading-7 text-body">
+            Cambiás un precio en el panel y la carta se actualiza en el acto. Lo que ves a la derecha se lee ahora mismo de la base de datos.
+          </p>
+          <div data-revelar style="--d:3" class="mt-8 flex flex-wrap gap-3">
+            <a href="/panel.html" class="btn-brasa">Editar servicios</a>
+          </div>
+        </div>
+
+        <!-- Pizarra de precios -->
+        <div data-revelar style="--d:2" class="panel relative p-6 sm:p-10">
+          <div class="flex items-center justify-between border-b border-dashed border-line-strong pb-5">
+            <span class="font-display text-2xl font-extrabold uppercase tracking-wide">Servicios</span>
+            <span id="catalogo-fuente" class="etiqueta flex items-center gap-2 text-faint">
+              <span class="size-1.5 rounded-full bg-faint"></span> Conectando
+            </span>
+          </div>
+          <ul id="lista-servicios" class="divide-y divide-line" aria-live="polite">
+            <li class="py-6"><div class="h-5 w-2/3 animate-pulse rounded bg-white/5"></div><div class="mt-3 h-3 w-1/2 animate-pulse rounded bg-white/5"></div></li>
+            <li class="py-6"><div class="h-5 w-1/2 animate-pulse rounded bg-white/5"></div><div class="mt-3 h-3 w-1/3 animate-pulse rounded bg-white/5"></div></li>
+            <li class="py-6"><div class="h-5 w-3/5 animate-pulse rounded bg-white/5"></div><div class="mt-3 h-3 w-2/5 animate-pulse rounded bg-white/5"></div></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== CAJA / NÚMEROS (bento) ===================== -->
+    <section id="caja" class="relative border-t border-line bg-night px-4 py-24 sm:px-8 lg:py-32">
+      <div class="mx-auto max-w-[1320px]">
+        <div class="flex flex-wrap items-end justify-between gap-6">
+          <div data-revelar>
+            <p class="etiqueta text-ember">Caja y equipo</p>
+            <h2 class="titular mt-4 text-[clamp(48px,7vw,112px)]">Los números,<br><span class="text-ember">sin planillas</span></h2>
+          </div>
+          <p data-revelar style="--d:1" class="max-w-sm text-base leading-7 text-body">Ingresos, comisiones y asistencia calculados con lo que ya cargaste en la agenda. Nada que pasar en limpio.</p>
+        </div>
+
+        <div class="mt-14 grid gap-4 md:grid-cols-6">
+          <!-- Ingresos -->
+          <article data-revelar class="panel relative overflow-hidden p-6 md:col-span-4 md:row-span-2 sm:p-8">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <p class="etiqueta text-mute">Ingresos de la semana</p>
+                <p class="mt-2 font-display text-[clamp(56px,7vw,96px)] font-extrabold leading-none tracking-wide" data-contador="3184000" data-formato="dinero">$ 0</p>
+              </div>
+              <span class="etiqueta rounded-full bg-ok/10 px-3 py-1.5 text-ok">+12% vs. semana pasada</span>
+            </div>
+            <svg viewBox="0 0 600 220" class="mt-8 h-auto w-full" role="img" aria-label="Ingresos por día, con el sábado como pico">
+              <defs>
+                <linearGradient id="g-area" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0" stop-color="#ff6a1f" stop-opacity=".45"/>
+                  <stop offset="1" stop-color="#ff6a1f" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <g stroke="rgba(255,255,255,.06)">
+                <line x1="0" x2="600" y1="40" y2="40"/><line x1="0" x2="600" y1="100" y2="100"/><line x1="0" x2="600" y1="160" y2="160"/>
+              </g>
+              <path class="trazo-area" d="M0 170 L100 150 L200 160 L300 118 L400 104 L500 46 L600 120 L600 200 L0 200 Z" fill="url(#g-area)"/>
+              <path class="trazo-linea" d="M0 170 L100 150 L200 160 L300 118 L400 104 L500 46 L600 120" fill="none" stroke="#ff6a1f" stroke-width="2.5" stroke-linejoin="round" pathLength="1"/>
+              <circle cx="500" cy="46" r="6" fill="#07080a" stroke="#ff6a1f" stroke-width="2.5"/>
+              <g font-family="Geist Mono, monospace" font-size="12" fill="rgba(244,241,236,.45)" text-anchor="middle">
+                <text x="12" y="216">LUN</text><text x="100" y="216">MAR</text><text x="200" y="216">MIÉ</text><text x="300" y="216">JUE</text><text x="400" y="216">VIE</text><text x="500" y="216" fill="#ff9a5a">SÁB</text><text x="586" y="216">DOM</text>
+              </g>
+            </svg>
+          </article>
+
+          <!-- Comisiones -->
+          <article data-revelar style="--d:1" class="panel p-6 md:col-span-2 sm:p-8">
+            <p class="etiqueta text-mute">Comisión por barbero</p>
+            <ul class="mt-6 space-y-5">
+              <li>
+                <div class="flex justify-between text-sm"><span>Andrés López</span><span class="font-mono text-body">$ 612K</span></div>
+                <div class="mt-2 h-1.5 rounded-full bg-white/5"><div class="barra h-full rounded-full bg-ember" style="--v:88%"></div></div>
+              </li>
+              <li>
+                <div class="flex justify-between text-sm"><span>Mateo Ruiz</span><span class="font-mono text-body">$ 498K</span></div>
+                <div class="mt-2 h-1.5 rounded-full bg-white/5"><div class="barra h-full rounded-full bg-ember-soft" style="--v:71%"></div></div>
+              </li>
+              <li>
+                <div class="flex justify-between text-sm"><span>Sofía Díaz</span><span class="font-mono text-body">$ 377K</span></div>
+                <div class="mt-2 h-1.5 rounded-full bg-white/5"><div class="barra h-full rounded-full bg-brass" style="--v:54%"></div></div>
+              </li>
+            </ul>
+          </article>
+
+          <!-- Asistencia -->
+          <article data-revelar style="--d:2" class="panel flex items-center gap-6 p-6 md:col-span-2 sm:p-8">
+            <svg viewBox="0 0 80 80" class="size-24 shrink-0 -rotate-90" aria-hidden="true">
+              <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="8"/>
+              <circle class="anillo" cx="40" cy="40" r="34" fill="none" stroke="#3ddc97" stroke-width="8" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" style="--v:6"/>
+            </svg>
+            <div>
+              <p class="font-display text-5xl font-extrabold leading-none" data-contador="94" data-sufijo="%">0%</p>
+              <p class="mt-2 text-sm leading-6 text-body">de los turnos confirmados terminaron en la silla.</p>
+            </div>
+          </article>
+
+          <!-- Tarjetas chicas -->
+          <article data-revelar class="panel p-6 md:col-span-2">
+            <p class="etiqueta text-mute">Turnos esta semana</p>
+            <p class="mt-3 font-display text-5xl font-extrabold" data-contador="127">0</p>
+          </article>
+          <article data-revelar style="--d:1" class="panel p-6 md:col-span-2">
+            <p class="etiqueta text-mute">Ticket promedio</p>
+            <p class="mt-3 font-display text-5xl font-extrabold" data-contador="25070" data-formato="dinero">$ 0</p>
+          </article>
+          <article data-revelar style="--d:2" class="panel relative overflow-hidden p-6 md:col-span-2">
+            <p class="etiqueta text-mute">Servicio estrella</p>
+            <p class="mt-3 font-display text-4xl font-extrabold uppercase leading-none">Corte + barba</p>
+            <p class="mt-2 text-sm text-body">41% de lo facturado</p>
+          </article>
+        </div>
+        <p class="etiqueta mt-4 text-faint">Cifras de ejemplo con fines demostrativos</p>
+      </div>
+    </section>
+
+    <!-- ===================== CÓMO EMPEZAR ===================== -->
+    <section class="relative px-4 py-24 sm:px-8 lg:py-32">
+      <div class="mx-auto max-w-[1320px]">
+        <p data-revelar class="etiqueta text-ember">Puesta en marcha</p>
+        <h2 data-revelar style="--d:1" class="titular mt-4 text-[clamp(48px,7vw,112px)]">Listo antes<br>del primer cliente</h2>
+
+        <ol class="mt-16 grid gap-px overflow-hidden rounded-3xl border border-line bg-line md:grid-cols-3">
+          <li data-revelar class="group relative bg-void p-8 transition-colors hover:bg-card sm:p-10">
+            <span class="font-display text-[120px] font-black leading-none text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,.18)] transition-colors group-hover:[-webkit-text-stroke-color:#ff6a1f]">1</span>
+            <h3 class="mt-6 text-xl font-semibold">Cargá tus servicios</h3>
+            <p class="mt-3 text-sm leading-6 text-body">Nombre, duración y precio. Con eso ya tenés la carta y el tiempo que ocupa cada turno.</p>
+          </li>
+          <li data-revelar style="--d:1" class="group relative bg-void p-8 transition-colors hover:bg-card sm:p-10">
+            <span class="font-display text-[120px] font-black leading-none text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,.18)] transition-colors group-hover:[-webkit-text-stroke-color:#ff6a1f]">2</span>
+            <h3 class="mt-6 text-xl font-semibold">Sumá a tu equipo</h3>
+            <p class="mt-3 text-sm leading-6 text-body">Cada barbero con su especialidad. La agenda arma una columna para cada uno.</p>
+          </li>
+          <li data-revelar style="--d:2" class="group relative bg-void p-8 transition-colors hover:bg-card sm:p-10">
+            <span class="font-display text-[120px] font-black leading-none text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,.18)] transition-colors group-hover:[-webkit-text-stroke-color:#ff6a1f]">3</span>
+            <h3 class="mt-6 text-xl font-semibold">Abrí la puerta</h3>
+            <p class="mt-3 text-sm leading-6 text-body">Agendá, atendé y cobrá. El cierre de caja se arma solo con lo que pasó en el día.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===================== PREGUNTAS ===================== -->
+    <section id="preguntas" class="border-t border-line px-4 py-24 sm:px-8 lg:py-32">
+      <div class="mx-auto grid max-w-[1320px] gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+        <div data-revelar>
+          <p class="etiqueta text-ember">Preguntas</p>
+          <h2 class="titular mt-4 text-[clamp(48px,6vw,96px)]">Lo que<br>nos preguntan</h2>
+        </div>
+        <div class="divide-y divide-line border-y border-line">
+          <details data-revelar class="group py-2" open>
+            <summary class="flex cursor-pointer items-center justify-between gap-6 py-5 text-lg font-medium transition-colors hover:text-ember">
+              ¿Necesito conocimientos técnicos?
+              <span class="icono-mas grid size-8 shrink-0 place-items-center rounded-full border border-line-strong text-xl transition-transform duration-300">+</span>
+            </summary>
+            <p class="max-w-2xl pb-6 leading-7 text-body">No. Si sabés usar WhatsApp, sabés usar NAVAJA. Todo se maneja con botones grandes pensados para usar entre corte y corte.</p>
+          </details>
+          <details data-revelar style="--d:1" class="group py-2">
+            <summary class="flex cursor-pointer items-center justify-between gap-6 py-5 text-lg font-medium transition-colors hover:text-ember">
+              ¿Dónde quedan guardados mis datos?
+              <span class="icono-mas grid size-8 shrink-0 place-items-center rounded-full border border-line-strong text-xl transition-transform duration-300">+</span>
+            </summary>
+            <p class="max-w-2xl pb-6 leading-7 text-body">En una base de datos PostgreSQL. Los servicios dados de baja no se borran: quedan en el historial para que los turnos viejos sigan teniendo sentido.</p>
+          </details>
+          <details data-revelar style="--d:2" class="group py-2">
+            <summary class="flex cursor-pointer items-center justify-between gap-6 py-5 text-lg font-medium transition-colors hover:text-ember">
+              ¿Funciona en el celular?
+              <span class="icono-mas grid size-8 shrink-0 place-items-center rounded-full border border-line-strong text-xl transition-transform duration-300">+</span>
+            </summary>
+            <p class="max-w-2xl pb-6 leading-7 text-body">Sí. El panel se adapta a cualquier pantalla, con objetivos táctiles de al menos 44 px para usarlo con una mano.</p>
+          </details>
+          <details data-revelar style="--d:3" class="group py-2">
+            <summary class="flex cursor-pointer items-center justify-between gap-6 py-5 text-lg font-medium transition-colors hover:text-ember">
+              ¿Qué viene después?
+              <span class="icono-mas grid size-8 shrink-0 place-items-center rounded-full border border-line-strong text-xl transition-transform duration-300">+</span>
+            </summary>
+            <p class="max-w-2xl pb-6 leading-7 text-body">Reserva de turnos conectada a la agenda, inicio de sesión por barbero y reportes de caja exportables.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== CTA FINAL ===================== -->
+    <section class="relative isolate overflow-hidden px-4 pb-28 pt-24 text-center sm:px-8 lg:pb-40 lg:pt-32">
+      <div aria-hidden="true" class="absolute inset-x-0 bottom-0 -z-10 h-full bg-[radial-gradient(50%_60%_at_50%_100%,rgba(255,106,31,0.5),transparent_70%)]"></div>
+      <div aria-hidden="true" class="grano pointer-events-none absolute inset-0 -z-10"></div>
+      <div aria-hidden="true" class="mx-auto mb-10 w-fit">
+        <div class="mx-auto h-3 w-9 rounded-t-full bg-gradient-to-b from-[#e8e8e8] to-[#7a7f87]"></div>
+        <div class="poste animate-pole h-24 w-7 rounded-sm shadow-[inset_-6px_0_10px_rgba(0,0,0,.45),inset_4px_0_8px_rgba(255,255,255,.35),0_0_60px_10px_rgba(255,106,31,.35)]"></div>
+        <div class="mx-auto h-3 w-9 rounded-b-full bg-gradient-to-b from-[#7a7f87] to-[#2a2d33]"></div>
+      </div>
+      <h2 data-revelar class="titular-cromo mx-auto max-w-5xl text-[clamp(56px,11vw,180px)]">Sentate.<br>Empezamos.</h2>
+      <p data-revelar style="--d:1" class="mx-auto mt-8 max-w-md text-lg leading-8 text-body">Abrí el panel, cargá tu primer servicio y mirá cómo aparece en la carta.</p>
+      <div data-revelar style="--d:2" class="mt-10 flex flex-wrap justify-center gap-3">
+        <a href="/panel.html" class="btn-brasa h-14 px-8 text-base">Abrir el panel</a>
+        <a href="#producto" class="btn-vidrio h-14 px-8 text-base">Ver el recorrido</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== PIE ===================== -->
+  <footer class="border-t border-line bg-void px-4 py-14 sm:px-8">
+    <div class="mx-auto flex max-w-[1320px] flex-col justify-between gap-10 md:flex-row md:items-end">
+      <div>
+        <p class="font-display text-[clamp(64px,10vw,140px)] font-black leading-[0.8] text-white/[0.06]">NAVAJA</p>
+        <p class="mt-4 max-w-xs text-sm leading-6 text-mute">Software de gestión para barberías. Agenda, equipo, servicios y caja.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-x-14 gap-y-3 text-sm text-mute">
+        <a href="#producto" class="hover:text-ink">Producto</a>
+        <a href="/panel.html" class="hover:text-ink">Panel</a>
+        <a href="#agenda" class="hover:text-ink">Agenda</a>
+        <a href="/api/salud" class="hover:text-ink">Estado</a>
+        <a href="#catalogo" class="hover:text-ink">Catálogo</a>
+        <a href="#preguntas" class="hover:text-ink">Preguntas</a>
+      </div>
+    </div>
+    <p class="etiqueta mx-auto mt-12 max-w-[1320px] text-faint">© 2026 NAVAJA · Express · PostgreSQL · Tailwind · Three.js</p>
+  </footer>
+
+  <script src="/js/app.js" defer></script>
+  <script src="/js/agenda.js" defer></script>
+  <script type="module" src="/js/3d/silla.js"></script>
+  <script type="module" src="/js/3d/relato.js"></script>
+</body>
+</html>
