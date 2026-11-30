@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="/css/estilos.css">
 </head>
 <body class="min-h-screen bg-void">
-  <div class="lg:grid lg:min-h-screen lg:grid-cols-[248px_1fr]">
+  <div class="lg:grid lg:min-h-screen lg:grid-cols-[248px_minmax(0,1fr)]">
 
     <!-- ===================== BARRA LATERAL ===================== -->
     <aside class="sticky top-0 z-30 border-b border-line bg-night/90 backdrop-blur-xl lg:h-screen lg:border-b-0 lg:border-r">
@@ -25,86 +25,261 @@
           </svg>
           <span class="font-display text-[22px] font-extrabold tracking-wide">NAVAJA</span>
         </a>
-        <span id="estado-panel" class="etiqueta flex items-center gap-2 text-faint lg:hidden"><span class="size-2 rounded-full bg-faint"></span></span>
+        <div class="flex items-center gap-3 lg:hidden">
+          <span id="estado-panel" class="etiqueta flex items-center gap-2 text-faint"><span class="size-2 rounded-full bg-faint"></span></span>
+          <button type="button" data-salir class="etiqueta rounded-full border border-line-strong px-3 py-1.5 text-mute hover:text-ink">Salir</button>
+        </div>
       </div>
 
       <nav aria-label="Secciones del panel" class="flex gap-1 overflow-x-auto px-3 pb-3 lg:mt-10 lg:flex-col lg:px-3 lg:pb-0">
-        <span class="etiqueta hidden px-3 pb-2 text-faint lg:block">Gestión</span>
-        <a href="#" aria-current="page" class="flex h-11 shrink-0 items-center gap-3 rounded-xl bg-white/[0.06] px-3 text-sm font-medium text-ink">
-          <svg viewBox="0 0 24 24" class="size-[18px] text-ember" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 3 18 21M18 3 6 21"/><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/></svg>
+        <span class="etiqueta hidden px-3 pb-2 text-faint lg:block">Día a día</span>
+        <a href="#agenda" data-nav="agenda" class="flex h-11 shrink-0 items-center gap-3 rounded-xl px-3 text-sm text-mute transition-colors hover:text-ink aria-[current=page]:bg-white/[0.06] aria-[current=page]:font-medium aria-[current=page]:text-ink">
+          <svg viewBox="0 0 24 24" class="size-[18px]" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+          Agenda
+        </a>
+        <a href="#clientes" data-nav="clientes" class="flex h-11 shrink-0 items-center gap-3 rounded-xl px-3 text-sm text-mute transition-colors hover:text-ink aria-[current=page]:bg-white/[0.06] aria-[current=page]:font-medium aria-[current=page]:text-ink">
+          <svg viewBox="0 0 24 24" class="size-[18px]" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+          Clientes
+        </a>
+        <a href="#caja" data-nav="caja" class="flex h-11 shrink-0 items-center gap-3 rounded-xl px-3 text-sm text-mute transition-colors hover:text-ink aria-[current=page]:bg-white/[0.06] aria-[current=page]:font-medium aria-[current=page]:text-ink">
+          <svg viewBox="0 0 24 24" class="size-[18px]" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="3"/><circle cx="12" cy="12.5" r="2.5"/><path d="M6 6V4h12v2"/></svg>
+          Caja
+        </a>
+        <span class="etiqueta hidden px-3 pb-2 pt-6 text-faint lg:block">Tu negocio</span>
+        <a href="#servicios" data-nav="servicios" class="flex h-11 shrink-0 items-center gap-3 rounded-xl px-3 text-sm text-mute transition-colors hover:text-ink aria-[current=page]:bg-white/[0.06] aria-[current=page]:font-medium aria-[current=page]:text-ink">
+          <svg viewBox="0 0 24 24" class="size-[18px]" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 3 18 21M18 3 6 21"/><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/></svg>
           Servicios
         </a>
-        <span class="flex h-11 shrink-0 items-center gap-3 rounded-xl px-3 text-sm text-faint" aria-disabled="true">
-          <svg viewBox="0 0 24 24" class="size-[18px]" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
-          Agenda <span class="etiqueta ml-auto hidden rounded-full border border-line px-1.5 text-[9px] lg:inline">Pronto</span>
-        </span>
-        <span class="flex h-11 shrink-0 items-center gap-3 rounded-xl px-3 text-sm text-faint" aria-disabled="true">
-          <svg viewBox="0 0 24 24" class="size-[18px]" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 8M22 21c0-3-1.5-5-4-5.7"/></svg>
-          Equipo <span class="etiqueta ml-auto hidden rounded-full border border-line px-1.5 text-[9px] lg:inline">Pronto</span>
-        </span>
-        <span class="flex h-11 shrink-0 items-center gap-3 rounded-xl px-3 text-sm text-faint" aria-disabled="true">
-          <svg viewBox="0 0 24 24" class="size-[18px]" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="3"/><circle cx="12" cy="12.5" r="2.5"/><path d="M6 6V4h12v2"/></svg>
-          Caja <span class="etiqueta ml-auto hidden rounded-full border border-line px-1.5 text-[9px] lg:inline">Pronto</span>
-        </span>
+        <a href="#ajustes" data-nav="ajustes" class="flex h-11 shrink-0 items-center gap-3 rounded-xl px-3 text-sm text-mute transition-colors hover:text-ink aria-[current=page]:bg-white/[0.06] aria-[current=page]:font-medium aria-[current=page]:text-ink">
+          <svg viewBox="0 0 24 24" class="size-[18px]" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
+          Ajustes
+        </a>
       </nav>
 
-      <div class="absolute inset-x-3 bottom-6 hidden lg:block">
+      <div class="absolute inset-x-3 bottom-6 hidden space-y-3 lg:block">
         <div class="rounded-2xl border border-line bg-card p-4">
           <p class="etiqueta text-faint">Sistema</p>
           <p id="estado-panel-largo" class="mt-2 flex items-center gap-2 text-[13px] text-body"><span class="size-2 rounded-full bg-faint"></span> Comprobando…</p>
+        </div>
+        <div class="flex items-center gap-3 rounded-2xl border border-line bg-card p-3">
+          <span id="usuario-iniciales" class="grid size-9 shrink-0 place-items-center rounded-full bg-ember-deep text-xs font-semibold text-white">—</span>
+          <div class="min-w-0 flex-1">
+            <p id="usuario-nombre" class="truncate text-[13px] font-medium">—</p>
+            <p id="usuario-jornada" class="etiqueta text-[10px] text-faint">—</p>
+          </div>
+          <button type="button" data-salir class="grid size-9 place-items-center rounded-xl text-mute hover:bg-white/5 hover:text-ink" aria-label="Cerrar sesión" title="Cerrar sesión">
+            <svg viewBox="0 0 20 20" class="size-[18px]" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M8 4H4.5A1.5 1.5 0 0 0 3 5.5v9A1.5 1.5 0 0 0 4.5 16H8M13 6.5 16.5 10 13 13.5M16.5 10H7.5"/></svg>
+          </button>
         </div>
       </div>
     </aside>
 
     <!-- ===================== CONTENIDO ===================== -->
-    <main class="px-4 py-8 sm:px-8 lg:px-12 lg:py-10">
-      <header class="flex flex-wrap items-end justify-between gap-6">
-        <div>
-          <p class="etiqueta text-ember">Catálogo</p>
-          <h1 class="titular mt-2 text-6xl sm:text-7xl">Servicios</h1>
-          <p class="mt-3 max-w-md text-sm leading-6 text-mute">Lo que cargues acá aparece en la carta de la página principal.</p>
-        </div>
-        <button id="btn-nuevo" type="button" class="btn-brasa">
-          <svg viewBox="0 0 16 16" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
-          Nuevo servicio
-        </button>
-      </header>
+    <main class="min-w-0 px-4 py-8 sm:px-8 lg:px-12 lg:py-10">
 
-      <!-- Indicadores -->
-      <section aria-label="Resumen" class="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div class="panel p-5"><p class="etiqueta text-mute">Servicios activos</p><p id="kpi-total" class="mt-2 font-display text-5xl font-extrabold">—</p></div>
-        <div class="panel p-5"><p class="etiqueta text-mute">Precio promedio</p><p id="kpi-precio" class="mt-2 font-display text-5xl font-extrabold">—</p></div>
-        <div class="panel p-5"><p class="etiqueta text-mute">Duración promedio</p><p id="kpi-duracion" class="mt-2 font-display text-5xl font-extrabold">—</p></div>
+      <!-- ========== AGENDA ========== -->
+      <section data-vista="agenda" hidden aria-labelledby="titulo-agenda">
+        <header class="flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <p class="etiqueta text-ember">Agenda</p>
+            <h1 id="titulo-agenda" class="titular mt-2 text-5xl sm:text-7xl">Turnos</h1>
+          </div>
+          <button type="button" data-accion="nuevo-turno" class="btn-brasa">
+            <svg viewBox="0 0 16 16" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
+            Nuevo turno
+          </button>
+        </header>
+
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-1 rounded-full border border-line-strong bg-white/[0.03] p-1">
+            <button type="button" data-dia="-1" class="grid size-9 place-items-center rounded-full text-mute hover:bg-white/5 hover:text-ink" aria-label="Día anterior">
+              <svg viewBox="0 0 16 16" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m10 3-5 5 5 5"/></svg>
+            </button>
+            <button type="button" data-dia="0" class="h-9 rounded-full px-3 text-xs font-medium text-mute hover:bg-white/5 hover:text-ink">Hoy</button>
+            <button type="button" data-dia="1" class="grid size-9 place-items-center rounded-full text-mute hover:bg-white/5 hover:text-ink" aria-label="Día siguiente">
+              <svg viewBox="0 0 16 16" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
+            </button>
+          </div>
+          <label class="relative">
+            <span class="sr-only">Elegir fecha</span>
+            <input id="agenda-fecha" type="date" class="campo h-11 w-auto [color-scheme:dark]">
+          </label>
+          <p id="agenda-fecha-larga" class="text-sm text-mute"></p>
+        </div>
+
+        <section aria-label="Resumen del día" class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div class="panel p-4 sm:p-5"><p class="etiqueta text-mute">Turnos</p><p id="ag-kpi-turnos" class="mt-2 font-display text-4xl font-extrabold sm:text-5xl">—</p></div>
+          <div class="panel p-4 sm:p-5"><p class="etiqueta text-mute">Por confirmar</p><p id="ag-kpi-pendientes" class="mt-2 font-display text-4xl font-extrabold text-[#e9b44c] sm:text-5xl">—</p></div>
+          <div class="panel p-4 sm:p-5"><p class="etiqueta text-mute">Cobrado</p><p id="ag-kpi-cobrado" class="mt-2 font-display text-4xl font-extrabold text-ok sm:text-5xl">—</p></div>
+          <div class="panel p-4 sm:p-5"><p class="etiqueta text-mute">Por cobrar</p><p id="ag-kpi-porcobrar" class="mt-2 font-display text-4xl font-extrabold sm:text-5xl">—</p></div>
+        </section>
+
+        <div class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-mute" aria-label="Referencias">
+          <span class="flex items-center gap-2"><span class="size-2 rounded-full bg-[#e9b44c]"></span>Por confirmar</span>
+          <span class="flex items-center gap-2"><span class="size-2 rounded-full bg-ember"></span>Confirmado</span>
+          <span class="flex items-center gap-2"><span class="size-2 rounded-full bg-ok"></span>Atendido y cobrado</span>
+          <span class="flex items-center gap-2"><span class="size-2 rounded-full bg-faint"></span>Cancelado</span>
+          <span class="text-faint">· Tocá un espacio libre para agendar ahí.</span>
+        </div>
+
+        <div id="agenda-grilla" class="panel mt-4 overflow-x-auto"></div>
       </section>
 
-      <!-- Lista -->
-      <section class="panel mt-6 overflow-hidden" aria-labelledby="titulo-lista">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line p-4">
-          <h2 id="titulo-lista" class="sr-only">Lista de servicios</h2>
-          <label class="relative w-full sm:max-w-xs">
-            <span class="sr-only">Buscar servicio</span>
-            <svg viewBox="0 0 20 20" class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-faint" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="m14 14 4 4"/></svg>
-            <input id="buscar" type="search" placeholder="Buscar por nombre…" class="campo pl-9" autocomplete="off">
-          </label>
-          <div class="flex gap-1 rounded-full bg-white/5 p-1 text-xs" role="group" aria-label="Ordenar">
-            <button type="button" data-orden="id" aria-pressed="true" class="rounded-full px-3 py-1.5 text-mute aria-pressed:bg-ink aria-pressed:font-medium aria-pressed:text-black">Recientes</button>
-            <button type="button" data-orden="precio" aria-pressed="false" class="rounded-full px-3 py-1.5 text-mute aria-pressed:bg-ink aria-pressed:font-medium aria-pressed:text-black">Precio</button>
-            <button type="button" data-orden="nombre" aria-pressed="false" class="rounded-full px-3 py-1.5 text-mute aria-pressed:bg-ink aria-pressed:font-medium aria-pressed:text-black">A–Z</button>
+      <!-- ========== CLIENTES ========== -->
+      <section data-vista="clientes" hidden aria-labelledby="titulo-clientes">
+        <header class="flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <p class="etiqueta text-ember">Fichas</p>
+            <h1 id="titulo-clientes" class="titular mt-2 text-5xl sm:text-7xl">Clientes</h1>
+            <p class="mt-3 max-w-md text-sm leading-6 text-mute">Se crean solos al agendar. Acá ves su historial y anotás preferencias.</p>
           </div>
-        </div>
+          <button type="button" data-accion="nuevo-cliente" class="btn-brasa">
+            <svg viewBox="0 0 16 16" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
+            Nuevo cliente
+          </button>
+        </header>
 
-        <div class="hidden grid-cols-[1fr_110px_140px_112px] gap-4 border-b border-line px-5 py-3 md:grid">
-          <span class="etiqueta text-faint">Servicio</span>
-          <span class="etiqueta text-faint">Duración</span>
-          <span class="etiqueta text-right text-faint">Precio</span>
-          <span class="sr-only">Acciones</span>
+        <section class="panel mt-10 overflow-hidden" aria-label="Lista de clientes">
+          <div class="border-b border-line p-4">
+            <label class="relative block w-full sm:max-w-sm">
+              <span class="sr-only">Buscar cliente</span>
+              <svg viewBox="0 0 20 20" class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-faint" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="m14 14 4 4"/></svg>
+              <input id="clientes-buscar" type="search" placeholder="Nombre o teléfono…" class="campo pl-9" autocomplete="off">
+            </label>
+          </div>
+          <div class="hidden grid-cols-[1fr_160px_90px_130px] gap-4 border-b border-line px-5 py-3 md:grid">
+            <span class="etiqueta text-faint">Cliente</span>
+            <span class="etiqueta text-faint">Teléfono</span>
+            <span class="etiqueta text-right text-faint">Visitas</span>
+            <span class="etiqueta text-right text-faint">Última visita</span>
+          </div>
+          <ul id="clientes-lista" class="divide-y divide-line" aria-live="polite"></ul>
+        </section>
+      </section>
+
+      <!-- ========== CAJA ========== -->
+      <section data-vista="caja" hidden aria-labelledby="titulo-caja">
+        <header class="flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <p class="etiqueta text-ember">Cierre del día</p>
+            <h1 id="titulo-caja" class="titular mt-2 text-5xl sm:text-7xl">Caja</h1>
+            <p class="mt-3 max-w-md text-sm leading-6 text-mute">Se llena sola al cobrar cada turno desde la agenda.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-1 rounded-full border border-line-strong bg-white/[0.03] p-1">
+              <button type="button" data-caja-dia="-1" class="grid size-9 place-items-center rounded-full text-mute hover:bg-white/5 hover:text-ink" aria-label="Día anterior">
+                <svg viewBox="0 0 16 16" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m10 3-5 5 5 5"/></svg>
+              </button>
+              <button type="button" data-caja-dia="0" class="h-9 rounded-full px-3 text-xs font-medium text-mute hover:bg-white/5 hover:text-ink">Hoy</button>
+              <button type="button" data-caja-dia="1" class="grid size-9 place-items-center rounded-full text-mute hover:bg-white/5 hover:text-ink" aria-label="Día siguiente">
+                <svg viewBox="0 0 16 16" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
+              </button>
+            </div>
+            <label><span class="sr-only">Elegir fecha</span><input id="caja-fecha" type="date" class="campo h-11 w-auto [color-scheme:dark]"></label>
+          </div>
+        </header>
+
+        <div id="caja-contenido" class="mt-10"></div>
+      </section>
+
+      <!-- ========== SERVICIOS ========== -->
+      <section data-vista="servicios" hidden aria-labelledby="titulo-servicios">
+        <header class="flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <p class="etiqueta text-ember">Catálogo</p>
+            <h1 id="titulo-servicios" class="titular mt-2 text-5xl sm:text-7xl">Servicios</h1>
+            <p class="mt-3 max-w-md text-sm leading-6 text-mute">Lo que cargues acá aparece en la carta de la página principal.</p>
+          </div>
+          <button type="button" data-accion="nuevo-servicio" class="btn-brasa">
+            <svg viewBox="0 0 16 16" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
+            Nuevo servicio
+          </button>
+        </header>
+
+        <section aria-label="Resumen" class="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div class="panel p-5"><p class="etiqueta text-mute">Servicios activos</p><p id="kpi-total" class="mt-2 font-display text-5xl font-extrabold">—</p></div>
+          <div class="panel p-5"><p class="etiqueta text-mute">Precio promedio</p><p id="kpi-precio" class="mt-2 font-display text-5xl font-extrabold">—</p></div>
+          <div class="panel p-5"><p class="etiqueta text-mute">Duración promedio</p><p id="kpi-duracion" class="mt-2 font-display text-5xl font-extrabold">—</p></div>
+        </section>
+
+        <section class="panel mt-6 overflow-hidden" aria-labelledby="titulo-lista">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line p-4">
+            <h2 id="titulo-lista" class="sr-only">Lista de servicios</h2>
+            <label class="relative w-full sm:max-w-xs">
+              <span class="sr-only">Buscar servicio</span>
+              <svg viewBox="0 0 20 20" class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-faint" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="m14 14 4 4"/></svg>
+              <input id="buscar" type="search" placeholder="Buscar por nombre…" class="campo pl-9" autocomplete="off">
+            </label>
+            <div class="flex gap-1 rounded-full bg-white/5 p-1 text-xs" role="group" aria-label="Ordenar">
+              <button type="button" data-orden="id" aria-pressed="true" class="rounded-full px-3 py-1.5 text-mute aria-pressed:bg-ink aria-pressed:font-medium aria-pressed:text-black">Recientes</button>
+              <button type="button" data-orden="precio" aria-pressed="false" class="rounded-full px-3 py-1.5 text-mute aria-pressed:bg-ink aria-pressed:font-medium aria-pressed:text-black">Precio</button>
+              <button type="button" data-orden="nombre" aria-pressed="false" class="rounded-full px-3 py-1.5 text-mute aria-pressed:bg-ink aria-pressed:font-medium aria-pressed:text-black">A–Z</button>
+            </div>
+          </div>
+
+          <div class="hidden grid-cols-[1fr_110px_140px_112px] gap-4 border-b border-line px-5 py-3 md:grid">
+            <span class="etiqueta text-faint">Servicio</span>
+            <span class="etiqueta text-faint">Duración</span>
+            <span class="etiqueta text-right text-faint">Precio</span>
+            <span class="sr-only">Acciones</span>
+          </div>
+          <ul id="lista" class="divide-y divide-line" aria-live="polite"></ul>
+        </section>
+      </section>
+
+      <!-- ========== AJUSTES ========== -->
+      <section data-vista="ajustes" hidden aria-labelledby="titulo-ajustes">
+        <header>
+          <p class="etiqueta text-ember">Tu cuenta</p>
+          <h1 id="titulo-ajustes" class="titular mt-2 text-5xl sm:text-7xl">Ajustes</h1>
+        </header>
+
+        <div class="mt-10 grid max-w-4xl gap-6 lg:grid-cols-2">
+          <form id="form-perfil" class="panel p-5 sm:p-6" novalidate>
+            <h2 class="text-lg font-semibold">Tu jornada</h2>
+            <p class="mt-1 text-sm leading-6 text-mute">Solo se pueden agendar turnos dentro de este horario.</p>
+            <div class="mt-6 space-y-5">
+              <div>
+                <label for="p-nombre" class="text-sm font-medium">Tu nombre</label>
+                <input id="p-nombre" name="nombre" maxlength="100" autocomplete="name" class="campo mt-2">
+              </div>
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label for="p-entrada" class="text-sm font-medium">Empezás</label>
+                  <input id="p-entrada" name="horaEntrada" type="time" step="900" class="campo mt-2 [color-scheme:dark]">
+                </div>
+                <div>
+                  <label for="p-salida" class="text-sm font-medium">Terminás</label>
+                  <input id="p-salida" name="horaSalida" type="time" step="900" class="campo mt-2 [color-scheme:dark]">
+                </div>
+              </div>
+            </div>
+            <p data-error role="alert" class="mt-5 hidden rounded-xl border border-pole-red/40 bg-pole-red/10 px-4 py-3 text-sm text-[#ffb3b4]"></p>
+            <button type="submit" class="btn-brasa mt-6">Guardar</button>
+          </form>
+
+          <form id="form-clave" class="panel p-5 sm:p-6" novalidate>
+            <h2 class="text-lg font-semibold">Contraseña</h2>
+            <p id="clave-email" class="mt-1 text-sm leading-6 text-mute"></p>
+            <div class="mt-6 space-y-5">
+              <div>
+                <label for="k-actual" class="text-sm font-medium">Contraseña actual</label>
+                <input id="k-actual" name="actual" type="password" autocomplete="current-password" class="campo mt-2">
+              </div>
+              <div>
+                <label for="k-nueva" class="text-sm font-medium">Nueva <span class="text-faint">(mínimo 8 caracteres)</span></label>
+                <input id="k-nueva" name="nueva" type="password" autocomplete="new-password" minlength="8" class="campo mt-2">
+              </div>
+            </div>
+            <p data-error role="alert" class="mt-5 hidden rounded-xl border border-pole-red/40 bg-pole-red/10 px-4 py-3 text-sm text-[#ffb3b4]"></p>
+            <button type="submit" class="btn-vidrio mt-6">Cambiar contraseña</button>
+          </form>
         </div>
-        <ul id="lista" class="divide-y divide-line" aria-live="polite"></ul>
       </section>
     </main>
   </div>
 
-  <!-- ===================== FORMULARIO (crear / editar) ===================== -->
+  <!-- ===================== SERVICIO (crear / editar) ===================== -->
   <dialog id="dialogo-form" aria-labelledby="titulo-form"
     class="m-0 ml-auto h-dvh max-h-none w-full max-w-md border-l border-line-strong bg-night p-0 text-ink backdrop:bg-black/60 backdrop:backdrop-blur-sm">
     <form id="form" class="flex h-full flex-col" novalidate>
@@ -157,18 +332,133 @@
     </form>
   </dialog>
 
-  <!-- ===================== CONFIRMAR BAJA ===================== -->
-  <dialog id="dialogo-baja" aria-labelledby="titulo-baja"
+  <!-- ===================== TURNO (crear / reprogramar) ===================== -->
+  <dialog id="dialogo-turno" aria-labelledby="titulo-turno"
+    class="m-0 ml-auto h-dvh max-h-none w-full max-w-md border-l border-line-strong bg-night p-0 text-ink backdrop:bg-black/60 backdrop:backdrop-blur-sm">
+    <form id="form-turno" class="flex h-full flex-col" novalidate>
+      <div class="flex items-center justify-between border-b border-line px-6 py-5">
+        <h2 id="titulo-turno" class="titular text-4xl">Nuevo turno</h2>
+        <button type="button" data-cerrar class="grid size-10 place-items-center rounded-full border border-line-strong text-mute hover:text-ink" aria-label="Cerrar">
+          <svg viewBox="0 0 16 16" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg>
+        </button>
+      </div>
+
+      <div class="flex-1 space-y-6 overflow-y-auto px-6 py-6">
+        <fieldset id="t-bloque-cliente">
+          <legend class="text-sm font-medium">Cliente</legend>
+          <div id="t-cliente-elegido" class="mt-2 hidden items-center justify-between gap-3 rounded-xl border border-ember/50 bg-ember/10 px-3.5 py-2.5">
+            <div class="min-w-0">
+              <p id="t-cliente-nombre" class="truncate text-sm font-medium"></p>
+              <p id="t-cliente-detalle" class="truncate text-xs text-mute"></p>
+            </div>
+            <button type="button" id="t-cliente-quitar" class="etiqueta shrink-0 text-mute hover:text-ink">Cambiar</button>
+          </div>
+          <div id="t-cliente-buscador" class="relative mt-2">
+            <input id="t-cliente-q" type="search" class="campo" placeholder="Buscar por nombre o teléfono…" autocomplete="off"
+              role="combobox" aria-expanded="false" aria-controls="t-cliente-sugerencias" aria-label="Buscar cliente">
+            <ul id="t-cliente-sugerencias" role="listbox" class="absolute inset-x-0 top-full z-10 mt-1 hidden max-h-64 overflow-y-auto rounded-xl border border-line-strong bg-raised py-1 shadow-2xl"></ul>
+            <div class="mt-3 grid grid-cols-2 gap-3">
+              <input id="t-cliente-nuevo-nombre" class="campo" placeholder="Nombre" aria-label="Nombre del cliente nuevo" autocomplete="off">
+              <input id="t-cliente-nuevo-tel" type="tel" inputmode="tel" class="campo" placeholder="Teléfono" aria-label="Teléfono del cliente nuevo" autocomplete="off">
+            </div>
+            <p class="mt-2 text-xs text-faint">Si no aparece en la búsqueda, escribí nombre y teléfono: se crea la ficha sola.</p>
+          </div>
+        </fieldset>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div class="col-span-2">
+            <label for="t-servicio" class="text-sm font-medium">Servicio</label>
+            <select id="t-servicio" name="servicioId" class="campo mt-2"></select>
+          </div>
+          <div>
+            <label for="t-fecha" class="text-sm font-medium">Fecha</label>
+            <input id="t-fecha" name="fecha" type="date" class="campo mt-2 [color-scheme:dark]">
+          </div>
+          <div>
+            <label for="t-hora" class="text-sm font-medium">Hora</label>
+            <input id="t-hora" name="hora" type="time" step="300" class="campo mt-2 [color-scheme:dark]">
+          </div>
+        </div>
+        <p id="t-resumen" class="font-mono text-xs text-mute"></p>
+
+        <div>
+          <label for="t-notas" class="text-sm font-medium">Notas <span class="text-faint">(opcional)</span></label>
+          <textarea id="t-notas" name="notas" rows="2" maxlength="500" class="campo mt-2 h-auto py-3" placeholder="Ej. degradado bajo, trae foto"></textarea>
+        </div>
+
+        <label id="t-bloque-confirmado" class="flex cursor-pointer items-center gap-3 text-sm">
+          <input id="t-confirmado" name="confirmado" type="checkbox" class="size-4 accent-[#ff6a1f]">
+          Ya está confirmado con el cliente
+        </label>
+        <p id="turno-error" role="alert" class="hidden rounded-xl border border-pole-red/40 bg-pole-red/10 px-4 py-3 text-sm text-[#ffb3b4]"></p>
+      </div>
+
+      <div class="flex gap-3 border-t border-line px-6 py-5">
+        <button type="button" data-cerrar class="btn-vidrio flex-1">Cancelar</button>
+        <button type="submit" id="btn-guardar-turno" class="btn-brasa flex-1">Agendar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===================== DETALLE DEL TURNO ===================== -->
+  <dialog id="dialogo-detalle" aria-labelledby="detalle-cliente"
+    class="m-0 ml-auto h-dvh max-h-none w-full max-w-md border-l border-line-strong bg-night p-0 text-ink backdrop:bg-black/60 backdrop:backdrop-blur-sm">
+    <div class="flex h-full flex-col">
+      <div class="flex items-center justify-between border-b border-line px-6 py-5">
+        <p id="detalle-estado" class="etiqueta flex items-center gap-2"></p>
+        <button type="button" data-cerrar class="grid size-10 place-items-center rounded-full border border-line-strong text-mute hover:text-ink" aria-label="Cerrar">
+          <svg viewBox="0 0 16 16" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg>
+        </button>
+      </div>
+      <div id="detalle-cuerpo" class="flex-1 overflow-y-auto px-6 py-6"></div>
+    </div>
+  </dialog>
+
+  <!-- ===================== CLIENTE (ficha) ===================== -->
+  <dialog id="dialogo-cliente" aria-labelledby="titulo-cliente"
+    class="m-0 ml-auto h-dvh max-h-none w-full max-w-md border-l border-line-strong bg-night p-0 text-ink backdrop:bg-black/60 backdrop:backdrop-blur-sm">
+    <form id="form-cliente" class="flex h-full flex-col" novalidate>
+      <div class="flex items-center justify-between border-b border-line px-6 py-5">
+        <h2 id="titulo-cliente" class="titular text-4xl">Nuevo cliente</h2>
+        <button type="button" data-cerrar class="grid size-10 place-items-center rounded-full border border-line-strong text-mute hover:text-ink" aria-label="Cerrar">
+          <svg viewBox="0 0 16 16" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg>
+        </button>
+      </div>
+      <div class="flex-1 space-y-6 overflow-y-auto px-6 py-6">
+        <div>
+          <label for="cl-nombre" class="text-sm font-medium">Nombre</label>
+          <input id="cl-nombre" name="nombre" required maxlength="100" class="campo mt-2" autocomplete="off">
+        </div>
+        <div>
+          <label for="cl-telefono" class="text-sm font-medium">Teléfono <span class="text-faint">(con código de país para WhatsApp)</span></label>
+          <input id="cl-telefono" name="telefono" type="tel" inputmode="tel" maxlength="30" class="campo mt-2" placeholder="+57 300 123 4567" autocomplete="off">
+        </div>
+        <div>
+          <label for="cl-notas" class="text-sm font-medium">Notas <span class="text-faint">(preferencias, alergias…)</span></label>
+          <textarea id="cl-notas" name="notas" rows="3" maxlength="500" class="campo mt-2 h-auto py-3"></textarea>
+        </div>
+        <p id="cliente-error" role="alert" class="hidden rounded-xl border border-pole-red/40 bg-pole-red/10 px-4 py-3 text-sm text-[#ffb3b4]"></p>
+        <div id="cliente-historial"></div>
+      </div>
+      <div class="flex gap-3 border-t border-line px-6 py-5">
+        <button type="button" data-cerrar class="btn-vidrio flex-1">Cerrar</button>
+        <button type="submit" id="btn-guardar-cliente" class="btn-brasa flex-1">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===================== CONFIRMAR (genérico) ===================== -->
+  <dialog id="dialogo-confirmar" aria-labelledby="confirmar-titulo"
     class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-3xl border border-line-strong bg-night p-0 text-ink backdrop:bg-black/60 backdrop:backdrop-blur-sm">
     <div class="p-6">
       <div class="grid size-12 place-items-center rounded-2xl bg-pole-red/15 text-pole-red">
         <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
       </div>
-      <h2 id="titulo-baja" class="mt-5 text-xl font-semibold">¿Dar de baja <span id="baja-nombre"></span>?</h2>
-      <p class="mt-2 text-sm leading-6 text-mute">Deja de aparecer en la carta. Queda guardado en el historial para no romper los turnos anteriores.</p>
+      <h2 id="confirmar-titulo" class="mt-5 text-xl font-semibold"></h2>
+      <p id="confirmar-texto" class="mt-2 text-sm leading-6 text-mute"></p>
       <div class="mt-6 flex gap-3">
-        <button type="button" data-cerrar class="btn-vidrio flex-1">Cancelar</button>
-        <button type="button" id="btn-confirmar-baja" class="btn flex-1 bg-pole-red text-white hover:bg-[#ff4d50]">Dar de baja</button>
+        <button type="button" data-cerrar class="btn-vidrio flex-1">Volver</button>
+        <button type="button" id="btn-confirmar" class="btn flex-1 bg-pole-red text-white hover:bg-[#ff4d50]"></button>
       </div>
     </div>
   </dialog>
@@ -176,6 +466,6 @@
   <!-- Avisos -->
   <div id="avisos" aria-live="polite" class="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex flex-col items-center gap-2 sm:inset-x-auto sm:right-6 sm:items-end"></div>
 
-  <script src="/js/panel.js" defer></script>
+  <script type="module" src="/js/panel/main.js"></script>
 </body>
 </html>

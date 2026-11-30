@@ -11,7 +11,9 @@
 
 @source "../index.html";
 @source "../panel.html";
+@source "../ingresar.html";
 @source "../js/*.js";
+@source "../js/panel/*.js";
 
 @theme {
   /* Superficies (de más profunda a más elevada) */

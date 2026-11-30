@@ -2,7 +2,7 @@
    Relato · Tres modelos, uno por paso, que se relevan con el scroll.
      01 Agenda → reloj de pared: las agujas avanzan y se encienden
                  los turnos alrededor de la esfera.
-     02 Equipo → tijeras de barbero que se abren y cierran.
+     02 Atender → tijeras de barbero que se abren y cierran.
      03 Caja   → registradora antigua: el cajón sale y el visor
                  cuenta lo facturado.
    El paso activo se calcula igual que en app.js (floor(p * 3)),

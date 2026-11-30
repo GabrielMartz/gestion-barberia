@@ -1,10 +1,10 @@
 /* ============================================================
    Agenda de demostración (sección clara de la landing)
    ------------------------------------------------------------
-   Propósito: que el dueño de una barbería vea en segundos qué
-   le resuelve NAVAJA → ocupación, huecos que son plata perdida,
-   turnos sin confirmar y qué viene ahora.
-   - Línea de tiempo horizontal: una fila por barbero.
+   Propósito: que un barbero vea en segundos qué le resuelve
+   NAVAJA → ocupación, huecos que son plata perdida, turnos sin
+   confirmar y qué viene ahora.
+   - Línea de tiempo horizontal: su silla, de 09:00 a 15:00.
    - Indicadores que funcionan como lentes sobre la grilla.
    - Panel de detalle con acciones que cambian el estado y
      recalculan todo en vivo (los estados son los de `citas`).
@@ -37,31 +37,20 @@
     cancelada:  { nombre: 'Cancelada',  bloque: 'bg-[#ece7e1] border-[#b5aca2] text-[#8a8077] line-through decoration-1', punto: 'bg-[#b5aca2]' }
   };
 
+  /* Una sola fila: la silla del barbero que usa el programa */
   const BARBEROS = [
-    { id: 0, nombre: 'Andrés López', especialidad: 'Clásico y barba', iniciales: 'AL', color: 'bg-ember-deep text-white' },
-    { id: 1, nombre: 'Mateo Ruiz', especialidad: 'Fades y diseño', iniciales: 'MR', color: 'bg-coal text-bone' },
-    { id: 2, nombre: 'Sofía Díaz', especialidad: 'Color y textura', iniciales: 'SD', color: 'bg-brass text-coal' }
+    { id: 0, nombre: 'Tu silla', iniciales: 'TÚ', color: 'bg-ember-deep text-white' }
   ];
 
   const INICIALES = [
     [0, '09:00', 'corte', 'Julián P.', 'atendida'],
-    [0, '09:45', 'completo', 'Camilo R.', 'atendida'],
-    [0, '10:50', 'completo', 'Esteban M.', 'confirmada'],
-    [0, '12:20', 'completo', 'Diego S.', 'pendiente'],
-    [0, '13:30', 'corte', 'Ramiro T.', 'confirmada'],
-    [1, '09:30', 'diseno', 'Santiago V.', 'atendida'],
-    [1, '10:15', 'corte', 'Felipe G.', 'cancelada'],
-    [1, '11:00', 'completo', 'Tomás A.', 'confirmada'],
-    [1, '12:00', 'diseno', 'Nicolás B.', 'pendiente'],
-    [1, '12:30', 'completo', 'Gael F.', 'confirmada'],
-    [1, '14:15', 'diseno', 'Bruno K.', 'pendiente'],
-    [2, '09:00', 'completo', 'Andrea L.', 'atendida'],
-    [2, '10:00', 'corte', 'Laura C.', 'atendida'],
-    [2, '10:45', 'corte', 'Valentina R.', 'atendida'],
-    [2, '11:30', 'corte', 'Martín O.', 'confirmada'],
-    [2, '12:15', 'barba', 'Pablo E.', 'confirmada'],
-    [2, '13:00', 'completo', 'Lucas M.', 'confirmada'],
-    [2, '14:20', 'corte', 'Joaquín D.', 'pendiente']
+    [0, '09:30', 'completo', 'Camilo R.', 'atendida'],
+    [0, '10:20', 'diseno', 'Santiago V.', 'atendida'],
+    [0, '10:45', 'corte', 'Felipe G.', 'cancelada'],
+    [0, '11:15', 'completo', 'Tomás A.', 'confirmada'],
+    [0, '12:05', 'barba', 'Nicolás B.', 'pendiente'],
+    [0, '13:00', 'completo', 'Lucas M.', 'confirmada'],
+    [0, '13:50', 'corte', 'Diego S.', 'pendiente']
   ];
 
   let turnos;
@@ -184,7 +173,7 @@
                    ${resaltar ? 'border-ember bg-ember/10 text-ember-deep opacity-100' : 'border-coal/15 text-coal/30 opacity-70 hover:border-ember hover:text-ember-deep hover:opacity-100'}
                    ${elegido ? 'ring-2 ring-ember ring-offset-2 ring-offset-[#f8f4ee]' : ''}"
             style="left:calc(${pct(h.inicio)} + 2px);width:calc(${ancho(h.fin - h.inicio)} - 4px)"
-            aria-label="Hueco libre de ${aHora(h.inicio)} a ${aHora(h.fin)} con ${barbero.nombre}">
+            aria-label="Hueco libre de ${aHora(h.inicio)} a ${aHora(h.fin)}">
             <svg viewBox="0 0 16 16" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
           </button>`;
       }).join('');
@@ -243,13 +232,13 @@
     const panel = document.getElementById("agenda-detalle");
 
     if (seleccion?.tipo === "hueco") {
-      const { barbero, inicio, fin: hasta } = seleccion;
+      const { inicio, fin: hasta } = seleccion;
       const minutos = hasta - inicio;
       const sug = sugerencia(minutos);
       panel.innerHTML = columnas(
         `<p class="etiqueta text-ember-deep">Hueco libre</p>
          <p class="mt-2 font-display text-4xl font-extrabold leading-none">${aHora(inicio)} – ${aHora(hasta)}</p>
-         <p class="mt-2 text-sm text-coal-mute">${minutos} min sin turno con ${BARBEROS[barbero].nombre}.</p>`,
+         <p class="mt-2 text-sm text-coal-mute">${minutos} min con la silla vacía.</p>`,
         sug ? `<div class="rounded-xl border border-dashed border-ember/50 bg-ember/5 p-4">
             <p class="etiqueta text-coal-mute">Entra justo</p>
             <p class="mt-1 font-semibold">${sug[1].nombre}</p>
@@ -289,7 +278,7 @@
         <p class="mt-2 text-sm leading-6 text-coal-mute">${nota}</p>`,
       `<dl class="grid grid-cols-3 gap-4 text-sm">
           <div><dt class="etiqueta text-coal-mute">Servicio</dt><dd class="mt-1 font-medium">${s.nombre}</dd></div>
-          <div><dt class="etiqueta text-coal-mute">Barbero</dt><dd class="mt-1 font-medium">${BARBEROS[t.b].nombre}</dd></div>
+          <div><dt class="etiqueta text-coal-mute">Duración</dt><dd class="mt-1 font-medium">${s.min} min</dd></div>
           <div><dt class="etiqueta text-coal-mute">Precio</dt><dd class="mt-1 font-mono">${dinero.format(s.precio)}</dd></div>
         </dl>`,
       acciones.map(([estado, texto, clase]) =>

@@ -2,14 +2,15 @@
   "name": "gestion-barberia",
   "version": "0.1.0",
   "private": true,
-  "description": "Gestión de barbería - backend Express + PostgreSQL y vista Tailwind (parcial para taller)",
+  "description": "NAVAJA: el programa del barbero que atiende. Express + PostgreSQL + Tailwind",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch-path=src src/server.js",
     "css": "tailwindcss -i ./public/css/input.css -o ./public/css/estilos.css --watch",
     "build": "tailwindcss -i ./public/css/input.css -o ./public/css/estilos.css --minify",
-    "db:setup": "powershell -ExecutionPolicy Bypass -File ./db/setup.ps1"
+    "db:setup": "powershell -ExecutionPolicy Bypass -File ./db/setup.ps1",
+    "db:migrar": "node db/migrar.js"
   },
   "keywords": [
     "express",

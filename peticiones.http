@@ -3,6 +3,39 @@
 ### Salud del backend (comprueba Express + PostgreSQL)
 GET {{base}}/api/salud
 
+# ============================================================
+#   Acceso (REST Client guarda la cookie de sesión sola)
+# ============================================================
+
+### ¿Hay cuenta creada? ¿Quién soy?
+GET {{base}}/api/auth/estado
+
+### Primera vez: crear tu cuenta
+POST {{base}}/api/auth/configurar
+Content-Type: application/json
+
+{
+  "nombre": "Barbero de prueba",
+  "email": "barbero@navaja.local",
+  "clave": "cambiame123"
+}
+
+### Ingresar
+POST {{base}}/api/auth/ingresar
+Content-Type: application/json
+
+{
+  "email": "barbero@navaja.local",
+  "clave": "cambiame123"
+}
+
+### Usuario actual
+GET {{base}}/api/auth/yo
+
+# ============================================================
+#   Servicios (lectura pública, gestión con sesión)
+# ============================================================
+
 ### Listar servicios
 GET {{base}}/api/servicios
 
@@ -33,3 +66,71 @@ Content-Type: application/json
 
 ### Dar de baja (baja lógica)
 DELETE {{base}}/api/servicios/5
+
+# ============================================================
+#   Ajustes
+# ============================================================
+
+### Jornada (los turnos tienen que caer dentro de este horario)
+PUT {{base}}/api/auth/perfil
+Content-Type: application/json
+
+{
+  "nombre": "Barbero de prueba",
+  "horaEntrada": "09:00",
+  "horaSalida": "19:00"
+}
+
+# ============================================================
+#   Agenda y caja
+# ============================================================
+
+### Turnos de un día
+GET {{base}}/api/citas?fecha=2026-12-01
+
+### Agendar (crea el cliente si no existe)
+POST {{base}}/api/citas
+Content-Type: application/json
+
+{
+  "servicioId": 1,
+  "fecha": "2026-12-01",
+  "hora": "10:00",
+  "cliente": { "nombre": "Julián Pérez", "telefono": "+57 300 123 4567" },
+  "estado": "confirmada"
+}
+
+### Agendar en el mismo horario (debe responder 409)
+POST {{base}}/api/citas
+Content-Type: application/json
+
+{
+  "servicioId": 2,
+  "fecha": "2026-12-01",
+  "hora": "10:15",
+  "cliente": { "nombre": "Otro cliente" }
+}
+
+### Confirmar / cancelar
+PATCH {{base}}/api/citas/1/estado
+Content-Type: application/json
+
+{ "estado": "confirmada" }
+
+### Cobrar (marca el turno como atendido)
+POST {{base}}/api/citas/1/cobro
+Content-Type: application/json
+
+{ "metodo": "efectivo" }
+
+### Caja del día
+GET {{base}}/api/caja?fecha=2026-12-01
+
+### Buscar clientes
+GET {{base}}/api/clientes?q=julian
+
+### Ficha con historial
+GET {{base}}/api/clientes/1
+
+### Cerrar sesión
+POST {{base}}/api/auth/salir

@@ -1,7 +1,7 @@
 # Entrega · Gestión de barbería
 
 Software de gestión para barberías: backend Express + PostgreSQL, landing con escenas 3D (Three.js) y panel de gestión.
-Entrega parcial: servidor en localhost, base de datos funcionando y módulo de servicios.
+MVP para el barbero que atiende: login, agenda con cobro, clientes, caja diaria, servicios y ajustes.
 
 ## 1. Requisitos
 
@@ -39,7 +39,8 @@ Abrir <http://localhost:3000>.
 | Comprobación | Resultado esperado |
 |---|---|
 | `http://localhost:3000` | Landing de NAVAJA con escenas 3D y la carta de 4 servicios (indicador *En vivo*) |
-| `http://localhost:3000/panel.html` | Panel de gestión: crear, editar, buscar y dar de baja servicios |
+| `http://localhost:3000/panel.html` | Sin sesión redirige a `/ingresar.html`. La primera vez pide crear la cuenta del barbero |
+| Panel → Agenda | Tocar un hueco, agendar un turno, abrirlo y **cobrarlo**: aparece en Caja |
 | `http://localhost:3000/api/salud` | `"baseDeDatos": "conectada"` |
 | `http://localhost:3000/api/servicios` | Listado de servicios desde PostgreSQL |
 

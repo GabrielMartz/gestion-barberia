@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ingresar · NAVAJA</title>
+  <meta name="theme-color" content="#07080a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2307080a'/%3E%3Cpath d='M7 21 L24 8 L26 10 L11 23 Z' fill='%23ff6a1f'/%3E%3Ccircle cx='9' cy='22' r='2' fill='%23f4f1ec'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/estilos.css">
+</head>
+<body class="relative min-h-dvh overflow-x-hidden bg-void">
+  <div aria-hidden="true" class="reticula pointer-events-none absolute inset-0"></div>
+  <div aria-hidden="true" class="pointer-events-none absolute left-1/2 top-[-20%] h-[60vh] w-[80vw] -translate-x-1/2 rounded-full bg-ember/20 blur-[120px]"></div>
+
+  <main class="relative mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-4 py-12">
+    <a href="/" class="flex items-center gap-2.5 self-start" aria-label="Volver a la página principal">
+      <svg viewBox="0 0 32 32" class="size-8" aria-hidden="true">
+        <path d="M5 22 L23 7.5 L26.5 11 L9 24.5 Z" fill="#ff6a1f"/>
+        <path d="M5 22 L9 24.5 L6.5 27 Z" fill="#b8400b"/>
+        <circle cx="8" cy="23.5" r="1.6" fill="#f4f1ec"/>
+      </svg>
+      <span class="font-display text-2xl font-extrabold tracking-wide">NAVAJA</span>
+    </a>
+
+    <div class="vidrio mt-10 rounded-3xl p-6 sm:p-8">
+      <!-- Cargando -->
+      <div id="cargando" class="py-10 text-center text-sm text-mute">Comprobando…</div>
+
+      <!-- Ingresar -->
+      <form id="form-ingresar" class="hidden" novalidate>
+        <p class="etiqueta text-ember">Tu panel</p>
+        <h1 class="titular mt-2 text-5xl">Ingresar</h1>
+        <div class="mt-8 space-y-5">
+          <div>
+            <label for="i-email" class="text-sm font-medium">Email</label>
+            <input id="i-email" name="email" type="email" autocomplete="username" required class="campo mt-2" placeholder="tu@barberia.com">
+          </div>
+          <div>
+            <label for="i-clave" class="text-sm font-medium">Contraseña</label>
+            <input id="i-clave" name="clave" type="password" autocomplete="current-password" required class="campo mt-2">
+          </div>
+        </div>
+        <p data-error role="alert" class="mt-5 hidden rounded-xl border border-pole-red/40 bg-pole-red/10 px-4 py-3 text-sm text-[#ffb3b4]"></p>
+        <button type="submit" class="btn-brasa mt-7 w-full">Entrar</button>
+      </form>
+
+      <!-- Primera vez: cuenta del dueño -->
+      <form id="form-configurar" class="hidden" novalidate>
+        <p class="etiqueta text-ember">Primera vez</p>
+        <h1 class="titular mt-2 text-5xl">Creá tu cuenta</h1>
+        <p class="mt-3 text-sm leading-6 text-mute">Con ella entrás a tu agenda, tus clientes y tu caja desde cualquier dispositivo.</p>
+        <div class="mt-8 space-y-5">
+          <div>
+            <label for="c-nombre" class="text-sm font-medium">Tu nombre</label>
+            <input id="c-nombre" name="nombre" autocomplete="name" required class="campo mt-2">
+          </div>
+          <div>
+            <label for="c-email" class="text-sm font-medium">Email</label>
+            <input id="c-email" name="email" type="email" autocomplete="username" required class="campo mt-2">
+          </div>
+          <div>
+            <label for="c-clave" class="text-sm font-medium">Contraseña <span class="text-faint">(mínimo 8 caracteres)</span></label>
+            <input id="c-clave" name="clave" type="password" autocomplete="new-password" minlength="8" required class="campo mt-2">
+          </div>
+        </div>
+        <p data-error role="alert" class="mt-5 hidden rounded-xl border border-pole-red/40 bg-pole-red/10 px-4 py-3 text-sm text-[#ffb3b4]"></p>
+        <button type="submit" class="btn-brasa mt-7 w-full">Crear cuenta y entrar</button>
+      </form>
+
+      <!-- Sin base de datos -->
+      <div id="sin-conexion" class="hidden py-6 text-center">
+        <p class="font-medium">No pudimos conectar con la base de datos</p>
+        <p class="mt-2 text-sm text-mute">Revisá que PostgreSQL esté encendido y que <span class="font-mono">.env</span> sea correcto.</p>
+        <button type="button" id="btn-reintentar" class="btn-vidrio mt-6">Reintentar</button>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="/js/ingresar.js"></script>
+</body>
+</html>

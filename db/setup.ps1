@@ -1,4 +1,4 @@
-# ============================================================
+﻿# ============================================================
 #   Prepara la base de datos en cualquier PC con PostgreSQL.
 #   Uso:  npm run db:setup
 #   Pedirá la contraseña del usuario postgres.

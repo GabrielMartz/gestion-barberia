@@ -1,11 +1,13 @@
 /* ============================================================
    src/server.js  ·  Backend de la barbería (Express + PostgreSQL)
    ------------------------------------------------------------
-   Parte entregable para el taller:
-     1. Servidor escuchando en http://localhost:3000
-     2. Conexión real a PostgreSQL con healthcheck en /api/salud
-     3. CRUD del catálogo de servicios en /api/servicios
-     4. Frontend estático hecho con Tailwind en /
+   Programa para el barbero que atiende a sus clientes:
+     /api/auth       Ingreso, sesión, jornada y contraseña
+     /api/servicios  Catálogo (lectura pública, gestión con sesión)
+     /api/clientes   Fichas con historial
+     /api/citas      Agenda y cobro de turnos
+     /api/caja       Cierre del día
+   Frontend estático hecho con Tailwind en /
 
    Uso:  npm run dev     (recarga automática)
          npm start       (producción)
@@ -15,13 +17,30 @@
 require('dotenv').config();
 const path = require('node:path');
 const express = require('express');
-const { pool, probarConexion } = require('./db');
+const { probarConexion } = require('./db');
+const auth = require('./auth');
 
 const app = express();
 const PUERTO = Number(process.env.PORT) || 3000;
+const PUBLICO = path.join(__dirname, '..', 'public');
+
+/* Detrás de un proxy (Render, Railway, localtunnel…) req.secure y req.ip
+   tienen que reflejar al visitante real: así la cookie sale con «Secure»
+   y el límite de intentos de login cuenta por persona.
+   En la nube: TRUST_PROXY=1 (un proxy delante). En local alcanza con loopback. */
+const confianza = process.env.TRUST_PROXY;
+app.set('trust proxy', confianza === undefined ? 'loopback' : /^d+$/.test(confianza) ? Number(confianza) : confianza);
 
 app.use(express.json());
-app.use(express.static(path.join(__dirname, '..', 'public')));
+app.use(auth.cargarSesion);
+
+/* El panel exige sesión: sin ella se redirige a la pantalla de ingreso. */
+app.get(['/panel', '/panel.html'], (req, res) => {
+  if (!req.usuario) return res.redirect('/ingresar.html');
+  res.sendFile(path.join(PUBLICO, 'panel.html'));
+});
+
+app.use(express.static(PUBLICO));
 
 /* Three.js se sirve desde node_modules: los modelos 3D funcionan sin CDN. */
 app.use('/vendor/three', express.static(path.join(__dirname, '..', 'node_modules', 'three')));
@@ -60,137 +79,43 @@ app.get('/api/salud', async (req, res) => {
 });
 
 /* ------------------------------------------------------------
-   Utilidades del módulo de servicios
+   Módulos
    ------------------------------------------------------------ */
+app.use('/api/auth', auth.rutas);
+app.use('/api/servicios', require('./rutas/servicios'));
+app.use('/api/clientes', require('./rutas/clientes').rutas);
+app.use('/api/citas', require('./rutas/citas'));
+app.use('/api/caja', require('./rutas/caja'));
 
-/* PostgreSQL devuelve NUMERIC como string; lo convertimos a número. */
-function mapearServicio(fila) {
-  return {
-    id: fila.id,
-    nombre: fila.nombre,
-    descripcion: fila.descripcion || '',
-    duracionMin: fila.duracion_min,
-    precio: Number(fila.precio),
-    activo: fila.activo,
-    creadoEn: fila.creado_en
-  };
-}
-
-function validarServicio(cuerpo = {}) {
-  const nombre = String(cuerpo.nombre || '').trim();
-  const descripcion = String(cuerpo.descripcion || '').trim();
-  const duracionMin = Number(cuerpo.duracionMin);
-  const precio = Number(cuerpo.precio);
-
-  if (nombre.length < 3) return { error: 'El nombre debe tener al menos 3 caracteres.' };
-  if (!Number.isInteger(duracionMin) || duracionMin <= 0) {
-    return { error: 'La duración debe ser un número entero mayor que 0.' };
-  }
-  if (!Number.isFinite(precio) || precio < 0) {
-    return { error: 'El precio debe ser un número mayor o igual que 0.' };
-  }
-
-  return { datos: { nombre, descripcion, duracionMin, precio } };
-}
-
-/* ------------------------------------------------------------
-   CRUD de servicios
-   ------------------------------------------------------------ */
-
-app.get('/api/servicios', async (req, res, siguiente) => {
-  try {
-    const { rows } = await pool.query(`
-      SELECT id, nombre, descripcion, duracion_min, precio, activo, creado_en
-      FROM servicios
-      WHERE activo = TRUE
-      ORDER BY id ASC
-    `);
-    res.json(rows.map(mapearServicio));
-  } catch (error) {
-    siguiente(error);
-  }
-});
-
-app.get('/api/servicios/:id', async (req, res, siguiente) => {
-  try {
-    const { rows } = await pool.query(
-      `SELECT id, nombre, descripcion, duracion_min, precio, activo, creado_en
-       FROM servicios WHERE id = $1`,
-      [req.params.id]
-    );
-    if (rows.length === 0) {
-      return res.status(404).json({ error: 'Servicio no encontrado.' });
-    }
-    res.json(mapearServicio(rows[0]));
-  } catch (error) {
-    siguiente(error);
-  }
-});
-
-app.post('/api/servicios', async (req, res, siguiente) => {
-  const validacion = validarServicio(req.body);
-  if (validacion.error) return res.status(400).json({ error: validacion.error });
-
-  const { nombre, descripcion, duracionMin, precio } = validacion.datos;
-  try {
-    const { rows } = await pool.query(`
-      INSERT INTO servicios (nombre, descripcion, duracion_min, precio)
-      VALUES ($1, $2, $3, $4)
-      RETURNING id, nombre, descripcion, duracion_min, precio, activo, creado_en
-    `, [nombre, descripcion, duracionMin, precio]);
-
-    res.status(201).json(mapearServicio(rows[0]));
-  } catch (error) {
-    siguiente(error);
-  }
-});
-
-app.put('/api/servicios/:id', async (req, res, siguiente) => {
-  const validacion = validarServicio(req.body);
-  if (validacion.error) return res.status(400).json({ error: validacion.error });
-
-  const { nombre, descripcion, duracionMin, precio } = validacion.datos;
-  try {
-    const { rows } = await pool.query(`
-      UPDATE servicios
-      SET nombre = $1, descripcion = $2, duracion_min = $3, precio = $4
-      WHERE id = $5
-      RETURNING id, nombre, descripcion, duracion_min, precio, activo, creado_en
-    `, [nombre, descripcion, duracionMin, precio, req.params.id]);
-
-    if (rows.length === 0) {
-      return res.status(404).json({ error: 'Servicio no encontrado.' });
-    }
-    res.json(mapearServicio(rows[0]));
-  } catch (error) {
-    siguiente(error);
-  }
-});
-
-/* Baja lógica: se mantiene el historial para futuras citas. */
-app.delete('/api/servicios/:id', async (req, res, siguiente) => {
-  try {
-    const { rowCount } = await pool.query(
-      'UPDATE servicios SET activo = FALSE WHERE id = $1 AND activo = TRUE',
-      [req.params.id]
-    );
-    if (rowCount === 0) {
-      return res.status(404).json({ error: 'Servicio no encontrado.' });
-    }
-    res.json({ ok: true, mensaje: 'Servicio dado de baja.' });
-  } catch (error) {
-    siguiente(error);
-  }
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: 'Ruta no encontrada.' });
 });
 
 /* ------------------------------------------------------------
    Manejo de errores
    ------------------------------------------------------------ */
+
+/* Mensajes para las restricciones UNIQUE de la base. */
+const DUPLICADOS = {
+  servicios_nombre_key: 'Ya existe un servicio con ese nombre.',
+  clientes_telefono_key: 'Ya hay un cliente con ese teléfono.',
+  usuarios_email_key: 'Ese email ya está en uso.',
+  pagos_cita_id_key: 'Este turno ya fue cobrado.'
+};
+
 app.use((error, req, res, next) => {
+  /* Errores esperados lanzados por las rutas (errorHttp) */
+  if (error.estado) return res.status(error.estado).json({ error: error.message });
+
+  /* JSON mal formado en el cuerpo */
+  if (error.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'El cuerpo de la petición no es JSON válido.' });
+  }
+
   console.error('[error]', error.message);
 
   if (error.code === '23505') {
-    return res.status(409).json({ error: 'Ya existe un servicio con ese nombre.' });
+    return res.status(409).json({ error: DUPLICADOS[error.constraint] || 'Ese registro ya existe.' });
   }
   if (error.code === '22P02') {
     return res.status(400).json({ error: 'El id debe ser un número entero.' });
@@ -205,7 +130,7 @@ if (require.main === module) {
     console.log('==============================================');
     console.log('  Barbería · Backend iniciado');
     console.log(`  URL      : http://localhost:${PUERTO}`);
-    console.log(`  API      : http://localhost:${PUERTO}/api/servicios`);
+    console.log(`  Panel    : http://localhost:${PUERTO}/panel.html`);
     console.log(`  Salud    : http://localhost:${PUERTO}/api/salud`);
     console.log('  Base     : PostgreSQL (' + (process.env.DB_NAME || 'gestion_barberia') + ')');
     console.log('==============================================');
